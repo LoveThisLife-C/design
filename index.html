@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" class="is-loading">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>lovethislife design · Product, book, brand & video design.</title>
+    <meta name="description" content="lovethislife design is a Los Angeles design studio led by Christina — UX & UI, app and game design, book covers, layout, ePub & KDP, branding & illustration, and video editing & motion." />
+    <meta name="theme-color" content="#0b0b0b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="stylesheet" href="/css/styles.css?v=2" />
+  </head>
+  <body id="top" class="is-design">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <!-- OPENING: built by preloader() in js — design helix, burst, full-bleed, curtain lift -->
+    <div class="pl" id="pl" aria-hidden="true"></div>
+
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <div id="site-header"></div>
+
+    <main id="main">
+      <!-- HERO (dark) -->
+      <section class="hero" data-tone="dark" aria-label="Introduction">
+        <div class="hero-video" aria-hidden="true"><video id="hero-video" muted loop playsinline autoplay preload="metadata"></video></div>
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="eng" id="eng" aria-hidden="true"></div>
+
+        <div class="hero-top hero-fade">
+          <div><span class="label">Studio</span><span>Design — product, book, brand, video</span></div>
+          <div><span class="label">Lead</span><span>Christina — Creative Director</span></div>
+          <div><span class="label">Based</span><span>Los Angeles · <time data-clock>--:--</time></span></div>
+          <div><span class="label"><i class="pulse"></i> Status</span><span>Booking design projects for 2027</span></div>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="hero-line hero-line--1" data-chars>Design with</span>
+          <span class="hero-line hero-line--2" data-chars><em>fashion-grade</em></span>
+          <span class="hero-line hero-line--3" data-chars>taste.</span>
+        </h1>
+
+        <div class="hero-bottom">
+          <i class="hero-rule"></i>
+          <p class="hero-intro hero-fade">
+            lovethislife design makes apps, books, brands and video — UX and UI, covers and KDP files,
+            identities and illustration, edits and motion — designed like a collection.
+          </p>
+          <div class="hero-cta hero-fade">
+            <a class="btn" data-magnetic href="/contact/"><span>Start a project <span class="ico">→</span></span></a>
+            <a class="btn btn-ghost" data-magnetic href="#edit"><span>Watch the edit</span></a>
+          </div>
+          <div class="hero-scroll hero-fade"><span class="label">Scroll</span><i class="hero-scroll-line"></i></div>
+          <a class="hero-badge hero-fade" href="#studio" aria-label="Scroll to explore">
+            <svg viewBox="0 0 118 118" aria-hidden="true">
+              <defs><path id="circ" d="M59,59 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0" /></defs>
+              <text><textPath href="#circ">Scroll ✦ lovethislife design ✦ LA ✦ </textPath></text>
+            </svg>
+            <span>↓</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- VELOCITY MARQUEE -->
+      <div class="mq" data-tone="dark" id="mq" aria-hidden="true"><div class="mq-track" id="mq-track"></div></div>
+
+      <!-- 01 STUDIO (light): a live design canvas -->
+      <section class="sec" id="studio" data-tone="light">
+        <div class="wrap studio-grid">
+          <span class="label">(01) — Studio</span>
+          <p class="lead-xl scrub-words" data-scrub-words>
+            A design studio for people who care how things <em>look and move.</em> Christina leads lovethislife design from LA —
+            interfaces, books, brands and films made with editorial taste and the rigour of a studio that also builds.
+          </p>
+          <div class="studio-body">
+            <div class="dz" id="studio-canvas" aria-label="A design canvas showing work being made"></div>
+            <div class="stats" id="home-stats"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 THE DESIGN BOOK: pages flip on scroll (light, pinned) -->
+      <section class="sc" id="showcase" data-tone="light" aria-labelledby="sc-title">
+        <div class="sc-pin">
+          <div class="sc-head wrap">
+            <div>
+              <span class="label">(02) — The book</span>
+              <h2 class="h2" id="sc-title">The design book, <em>open.</em></h2>
+            </div>
+            <div class="sc-steps" id="sc-steps"></div>
+          </div>
+          <div class="lb-scraps" id="lb-scraps" aria-hidden="true"></div>
+          <div class="lb-stage"><div class="lb-tilt"><div class="lb-book" id="lb-book"></div></div><div class="lb-shadow"></div></div>
+          <div class="sc-caps" id="sc-caps"></div>
+        </div>
+      </section>
+
+      <!-- 03 DISCIPLINES (light) -->
+      <section class="sec" id="stacks" data-tone="light">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="label">(03) — Disciplines</span>
+            <h2 class="h2" data-words>Four disciplines. <em>One</em> studio eye.</h2>
+            <span class="label sec-aside">Hover to preview</span>
+          </div>
+          <div class="rows" id="home-stacks"></div>
+        </div>
+      </section>
+
+      <!-- 04 THE EDIT SUITE: scroll scrubs a video timeline (dark, pinned) -->
+      <section class="ed-sec" id="edit" data-tone="dark" aria-labelledby="ed-title-h">
+        <div class="ed-pin" id="ed-pin">
+          <div class="ed-head wrap">
+            <div><span class="label">(04) — Video &amp; motion</span><h2 class="h2" id="ed-title-h">Cut on <em>rhythm.</em></h2></div>
+            <div class="ed-now" id="ed-now"></div>
+          </div>
+          <div class="ed-body wrap">
+            <div class="ed-mon" id="ed-mon"></div>
+            <aside class="ed-insp">
+              <span class="label">Inspector</span>
+              <dl>
+                <div><dt>Clip</dt><dd data-ed="clip">—</dd></div>
+                <div><dt>Transition</dt><dd data-ed="fx">—</dd></div>
+                <div><dt>Grade</dt><dd data-ed="grade">—</dd></div>
+                <div><dt>Format</dt><dd>4K · 24 fps · Rec.709</dd></div>
+                <div><dt>Delivery</dt><dd>16:9 · 9:16 · 1:1</dd></div>
+              </dl>
+              <a class="btn" data-magnetic href="/video/"><span>Video &amp; motion <span class="ico">→</span></span></a>
+            </aside>
+          </div>
+          <div class="ed-tl wrap" id="ed-tl"></div>
+          <div class="ed-foot wrap"><span class="label">Scroll to scrub</span><div class="ed-bar"><i id="ed-bar"></i></div><span class="label">60 s · 8 clips · 4 tracks</span></div>
+        </div>
+      </section>
+
+      <!-- 05 WORK: the rotunda (dark, pinned) -->
+      <section class="work" id="work" data-tone="dark" aria-labelledby="work-title">
+        <div class="wk-pin" id="wk-pin">
+          <div class="rt-word" aria-hidden="true">Design&nbsp;'27 — Design&nbsp;'27</div>
+          <div class="rt-stage"><div class="rt-tilt"><div class="rt-ring" id="rt-ring"></div></div><div class="rt-floor"></div></div>
+          <div class="wk-hud">
+            <div class="wk-head wrap"><span class="label">(05) — Selected work</span><span class="wk-count" id="wk-count"><b>00</b> / 12</span></div>
+            <div class="wk-intro" id="wk-intro">
+              <h2 class="h2" id="work-title">The <em>rotunda.</em></h2>
+              <p>Twelve concept frames from four disciplines, each paired with a still. Scroll to turn the collection.</p>
+            </div>
+            <div id="wk-plaques"></div>
+            <div class="wk-progress"><i id="wk-progress"></i></div>
+            <div class="wk-list" id="wk-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 SHOWREEL (dark, pinned) -->
+      <section class="reel" id="reel" data-tone="dark" aria-label="Showreel">
+        <div class="reel-pin">
+          <div class="reel-frame" id="reel-frame"></div>
+          <div class="reel-title"><h2 data-reel-title>Reel <em>'27</em></h2></div>
+          <div class="reel-meta">
+            <div><span class="label">(06) — Showreel</span><div class="reel-name" id="reel-name">Product &amp; Experience Design</div></div>
+            <div class="reel-dots" id="reel-dots"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 PLACES: fly through the work in depth (light, pinned) -->
+      <section class="pz" id="places" data-tone="light" aria-labelledby="pz-title">
+        <div class="pz-pin" id="pz-pin">
+          <div class="pz-head wrap"><span class="label">(07) — In the world</span><span class="label" id="pz-count">00 / 00</span></div>
+          <h2 class="pz-title h2" id="pz-title">Where the work <em>lives.</em></h2>
+          <div class="pz-stage" id="pz-stage"><div class="places" id="home-places"></div></div>
+          <div class="pz-hud wrap"><div class="pz-now" id="pz-now"></div><div class="pz-bar"><i id="pz-bar"></i></div><span class="label">Scroll to fly through · click to open</span></div>
+        </div>
+      </section>
+
+      <!-- 08 METHOD (dark, pinned stepper) -->
+      <section class="xp" id="method" data-tone="dark" aria-labelledby="xp-title">
+        <div class="xp-pin wrap" id="xp-pin">
+          <div class="xp-head">
+            <div><span class="label">(08) — Method</span><h2 class="h2" id="xp-title">Design with <em>editorial</em> discipline.</h2></div>
+            <div class="xp-count"><b id="xp-num">01</b><span> / 03</span></div>
+          </div>
+          <div class="xp-body">
+            <div class="xp-steps" id="xp-steps"></div>
+            <div class="xp-cards" id="xp-cards"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 CONTACT (dark) -->
+      <section class="sec cta" id="contact" data-tone="dark">
+        <div class="cta-bg"><video id="cta-video" muted loop playsinline preload="none"></video></div>
+        <div class="wrap">
+          <span class="label">(09) — Contact</span>
+          <h2 class="cta-title" data-words>Let's design something <em>lasting.</em></h2>
+          <div class="cta-row">
+            <div><span class="label">Enquiries</span><a href="/contact/">Project form →</a></div>
+            <div><span class="label">Studio</span><span>Los Angeles, CA</span></div>
+            <div><span class="label">Local time</span><span><time data-clock>--:--</time> PT</span></div>
+            <a class="btn" data-magnetic href="/contact/"><span>Start a project <span class="ico">→</span></span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+    <script src="/js/vendor/gsap.min.js"></script>
+    <script src="/js/vendor/ScrollTrigger.min.js"></script>
+    <script src="/js/vendor/lenis.min.js"></script>
+    <script src="/js/data.js?v=2"></script>
+    <script src="/js/main.js?v=2"></script>
+  </body>
+</html>

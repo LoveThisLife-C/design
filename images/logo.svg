@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="lovethislife">
+  <rect width="80" height="80" rx="20" fill="#0b0b0b"/>
+  <path d="M22 58V22h10.6c8.7 0 14.1 4.5 14.1 11.8 0 7.4-5.4 11.9-14.1 11.9H32.8V58H22zm10.8-16.9h1.8c3.6 0 5.7-1.7 5.7-4.5s-2.1-4.5-5.7-4.5h-1.8v9z" fill="#FAFAF8"/>
+  <path d="M50 58l10-36h9.2L57.8 58H50z" fill="#FAFAF8"/>
+  <circle cx="62" cy="22" r="5" fill="#D0112B"/>
+</svg>

@@ -1,0 +1,31 @@
+
+/* ============================================================
+   PLACES — fly through the work in depth (pinned)
+   ============================================================ */
+.pz { position: relative; }
+.pz.is-3d .pz-pin { position: relative; height: 100vh; overflow: hidden; background: radial-gradient(60% 60% at 50% 50%, #fff, var(--bg) 70%); }
+.pz-head { position: absolute; z-index: 3; top: calc(var(--hd-h) + 10px); left: 0; right: 0; display: flex; justify-content: space-between; }
+.pz-head .label:last-child { font-variant-numeric: tabular-nums; }
+.pz.is-3d .pz-title { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; white-space: nowrap; font-size: clamp(48px, 7vw, 132px); pointer-events: none; will-change: transform, opacity; }
+.pz-stage { position: absolute; inset: 0; perspective-origin: 50% 50%; }
+.pz.is-3d .places { position: absolute; left: 50%; top: 50%; width: 0; height: 0; display: block; transform-style: preserve-3d; }
+.pz.is-3d .place { position: absolute; left: 0; top: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0,0,0,.35); will-change: transform, opacity; transition: box-shadow .6s var(--ease); }
+.pz.is-3d .place img { top: 0; height: 100%; filter: grayscale(.2); }
+.pz.is-3d .place.is-near { box-shadow: 0 0 0 2px var(--red), 0 50px 90px -30px rgba(208,17,43,.45); }
+.pz.is-3d .place.is-near img { filter: none; }
+.pz.is-3d .place .cap { opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease), transform .8s var(--ease); }
+.pz.is-3d .place.is-near .cap, .pz.is-3d .place:hover .cap { opacity: 1; transform: none; }
+.pz-hud { position: absolute; z-index: 3; left: 0; right: 0; bottom: 28px; display: grid; grid-template-columns: minmax(220px, 1fr) 2fr auto; gap: 28px; align-items: end; }
+.pz-now { display: grid; gap: 6px; min-height: 64px; }
+.pz-now b { font-size: clamp(26px, 2.4vw, 44px); font-weight: 700; letter-spacing: -.045em; line-height: 1; }
+.pz-bar { height: 1px; background: var(--line); align-self: center; } .pz-bar i { display: block; height: 1px; background: var(--red); transform-origin: 0; transform: scaleX(0); }
+/* fallback (mobile / reduced motion): simple grid */
+.pz:not(.is-3d) .pz-pin { padding: 16vh var(--pad) 10vh; display: grid; gap: 28px; }
+.pz:not(.is-3d) :is(.pz-head, .pz-hud) { display: none; }
+.pz:not(.is-3d) .pz-stage { position: static; }
+.pz:not(.is-3d) .places { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); grid-auto-rows: 280px; }
+.pz:not(.is-3d) .place:nth-child(n) { grid-column: auto; grid-row: auto; }
+.pz:not(.is-3d) .place img { top: 0; height: 100%; }
+
+/* skills: three columns for the longer lists */
+@media (min-width: 1100px) { .skills { grid-template-columns: repeat(3, 1fr); column-gap: 40px; } .skills li { padding: 14px 0; font-size: clamp(16px, 1.2vw, 20px); } }

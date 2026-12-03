@@ -1,0 +1,371 @@
+
+  /* ================= HOME: showreel — video grows to full-bleed, clips per stack ================= */
+  function reel() {
+    const sec = $("#reel"), frame = $("#reel-frame");
+    if (!sec || !frame) return;
+    frame.innerHTML = STACKS.map((s, i) => `<video muted loop playsinline preload="none" poster="${s.image}" data-src="${s.video}" class="${i === 0 ? "on" : ""}"></video>`).join("");
+    $("#reel-dots").innerHTML = STACKS.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("");
+    const vids = $$("video", frame), dots = $$("#reel-dots i"), name = $("#reel-name"), title = $("[data-reel-title]");
+    let cur = -1;
+    const show = (i) => {
+      if (i === cur) return;
+      cur = i;
+      vids.forEach((v, k) => {
+        v.classList.toggle("on", k === i);
+        if (k === i) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+      });
+      dots.forEach((d, k) => d.classList.toggle("on", k === i));
+      name.textContent = STACKS[i].title;
+    };
+    if (!motion) { frame.style.clipPath = "none"; show(0); return; }
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (cur < 0) show(0); else vids[cur].play().catch(() => {}); } else vids.forEach((v) => v.pause()); }, { rootMargin: "200px" }).observe(sec);
+    const tl = G.timeline({
+      scrollTrigger: {
+        trigger: $(".reel-pin", sec), start: "top top", end: `+=${(STACKS.length + 1) * 70}%`, pin: true, scrub: 1, anticipatePin: 1,
+        onUpdate: (s) => { const p = G.utils.clamp(0, 0.999, (s.progress - 0.3) / 0.7); show(s.progress < 0.3 ? 0 : Math.floor(p * STACKS.length)); },
+      },
+    });
+    tl.fromTo(frame, { clipPath: isMobile() ? "inset(25% 8% 25% 8% round 18px)" : "inset(22% 30% 22% 30% round 24px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "power2.inOut", duration: 0.3 })
+      .fromTo(title, { scale: 1 }, { scale: 2.4, autoAlpha: 0, ease: "power2.in", duration: 0.25 }, 0.05)
+      .to({}, { duration: 0.7 });
+  }
+
+  /* ================= HOME: places — fly through the work in depth ================= */
+  function places() {
+    const sec = $("#places"), el = $("#home-places");
+    if (!el || !ED.places) return;
+    // the 7 places, interleaved with one framed still from each stack
+    const extra = STACKS.map((s) => (s.gallery || [])[0] && { slug: s.slug, src: s.gallery[0].src, alt: s.gallery[0].title, label: s.gallery[0].title });
+    const items = [];
+    ED.places.forEach((p, i) => { items.push(p); if (extra[i]) items.push(extra[i]); });
+    const N = items.length;
+    el.innerHTML = items.map((p, i) => {
+      const stack = STACKS.find((s) => s.slug === p.slug);
+      return `<a class="place" href="${stack ? `/${stack.slug}/` : "/contact/"}" data-i="${i}">
+        <img src="${p.src}" alt="${p.alt}" loading="lazy" />
+        <span class="credit">${pad(i + 1)}</span>
+        <span class="cap"><span>${stack ? stack.short : "Visit us"}</span><b>${p.label}</b></span></a>`;
+    }).join("");
+    const use3d = motion && !isMobile();
+    sec.classList.toggle("is-3d", use3d);
+    const tiles = $$(".place", el), now = $("#pz-now"), count = $("#pz-count"), bar = $("#pz-bar"), title = $("#pz-title");
+    const info = (i) => { const p = items[i], st = STACKS.find((s) => s.slug === p.slug); return `<span class="label">${pad(i + 1)} — ${st ? st.short : "Studio"}</span><b>${p.label}</b>`; };
+    if (!use3d) { if (motion) G.from(tiles, { clipPath: "inset(100% 0 0 0)", duration: 1.6, ease: "expo.inOut", stagger: 0.06, scrollTrigger: { trigger: el, start: "top 85%", once: true } }); return; }
+    // scatter positions around the centre (never dead-centre, so the path stays open)
+    const spots = [[-0.27, -0.12], [0.26, 0.1], [-0.2, 0.16], [0.3, -0.14], [-0.33, 0.02], [0.18, 0.2], [-0.1, -0.2], [0.34, 0.02], [-0.28, 0.18], [0.12, -0.2], [-0.34, -0.1], [0.24, 0.16], [-0.16, 0.06]];
+    const sizes = [1, 0.8, 0.9, 1.1, 0.85, 0.95, 0.8, 1, 0.9, 0.85, 1.05, 0.9, 1];
+    let D = 0, P = 0, mx = 0, my = 0, lastP = 0;
+    const layout = () => {
+      P = innerWidth * 0.7; D = innerWidth * 0.55;
+      $("#pz-stage").style.perspective = `${P}px`;
+      tiles.forEach((t, i) => { const w = Math.min(innerWidth * 0.3, 470) * sizes[i % sizes.length]; t.style.width = `${w}px`; t.style.height = `${w * (i % 3 === 1 ? 1.25 : 0.78)}px`; t.style.marginLeft = `${-w / 2}px`; t.style.marginTop = `${(-w * (i % 3 === 1 ? 1.25 : 0.78)) / 2}px`; });
+    };
+    let last = -1;
+    const render = (p) => {
+      lastP = p;
+      const cam = p * (N + 0.6) * D; // camera travel
+      let best = -1, bestZ = -1e9;
+      tiles.forEach((t, i) => {
+        const [sx, sy] = spots[i % spots.length];
+        const z = -(i + 1) * D + cam;
+        const fadeIn = G.utils.clamp(0, 1, (z + D * 4.2) / (D * 1.6));
+        const fadeOut = G.utils.clamp(0, 1, (P * 0.82 - z) / (P * 0.35));
+        const o = fadeIn * fadeOut;
+        const spread = 1 + Math.max(0, z / P) * 0.9; // drift outwards as it passes the camera
+        t.style.transform = `translate3d(${(sx * innerWidth * spread + mx * (z / D) * 8).toFixed(1)}px, ${(sy * innerHeight * spread + my * (z / D) * 6).toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(-sx * 18).toFixed(1)}deg)`;
+        t.style.opacity = o.toFixed(3);
+        t.style.visibility = o < 0.01 ? "hidden" : "visible";
+        t.style.filter = z < -D * 2 ? `blur(${Math.min(6, (-z - D * 2) / D * 3).toFixed(1)}px)` : "none";
+        if (z < P * 0.5 && z > bestZ) { bestZ = z; best = i; }
+      });
+      if (best !== last) {
+        last = best;
+        tiles.forEach((t, i) => t.classList.toggle("is-near", i === best));
+        now.innerHTML = best >= 0 ? info(best) : "";
+        count.textContent = `${pad(best + 1)} / ${pad(N)}`;
+      }
+      title.style.opacity = G.utils.clamp(0, 1, 1 - p * 7);
+      title.style.transform = `translate(-50%, -50%) scale(${1 + p * 6})`;
+      bar.style.transform = `scaleX(${p})`;
+    };
+    layout(); render(0);
+    if (finePointer) window.addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; if (sec.getBoundingClientRect().top < 10 && sec.getBoundingClientRect().bottom > innerHeight) render(lastP); }, { passive: true });
+    ST.create({
+      trigger: $("#pz-pin"), start: "top top", end: () => `+=${innerHeight * (N * 0.45 + 0.6)}`, pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
+      onUpdate: (s) => render(s.progress), onRefresh: (s) => { layout(); render(s.progress); },
+    });
+  }
+
+  /* ================= HOME: method — pinned stepper ================= */
+  function method() {
+    const sec = $("#method"), cards = $("#xp-cards");
+    if (!sec || !cards) return;
+    const steps = [
+      ["i.", "Discover", "A brief, a mood board and the plain facts — audience, formats, deadlines and where the work will live.", ["Brief & references", "Mood boards", "Format plan"], STACKS[1].video],
+      ["ii.", "Design", "Concepts first, then one direction refined to the pixel, page or frame — with you in the file at every step.", ["2–3 concepts", "Live Figma / proofs", "Weekly reviews"], STACKS[2].video],
+      ["iii.", "Deliver", "Print-ready, upload-ready and edit-ready files — plus the templates and guidelines to keep it all consistent.", ["Final files", "Templates", "Guidelines"], STACKS[3].video],
+    ];
+    $("#xp-steps").innerHTML = steps.map(([, t], i) => `<div class="xp-step"><b>${pad(i + 1)} ${t}</b><span><i></i></span></div>`).join("");
+    cards.innerHTML = steps.map(([r, t, p, tags, v]) => `
+      <article class="xp-card">
+        <div><span class="roman">${r}</span><h3>${t}</h3><p>${p}</p><ul>${tags.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+        <figure><video muted loop playsinline preload="none" data-src="${v}"></video></figure>
+      </article>`).join("");
+    $$("video", cards).forEach((v) => lazyVideo(v, v.dataset.src));
+    const num = $("#xp-num");
+    if (!motion) { sec.classList.add("xp--static"); return; }
+    const c = $$(".xp-card", cards), bars = $$(".xp-step i", sec);
+    G.set(c, { autoAlpha: 0, y: 40 });
+    const o = { t: -1 };
+    const tl = G.timeline({
+      defaults: { ease: "power2.inOut" },
+      onUpdate: () => {
+        bars.forEach((b, n) => (b.style.transform = `scaleX(${G.utils.clamp(0, 1, o.t - n + 1)})`));
+        num.textContent = pad(G.utils.clamp(1, 3, Math.round(o.t) + 1));
+      },
+      scrollTrigger: { trigger: $("#xp-pin"), start: "top top", end: `+=${(steps.length + 0.6) * 85}%`, pin: true, scrub: 1, anticipatePin: 1 },
+    });
+    tl.to({}, { duration: 0.15 }).to(o, { t: 0, duration: 1.2 }).to(c[0], { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, "-=0.45").to({}, { duration: 0.3 });
+    for (let e = 1; e < steps.length; e++) {
+      const t = tl.duration();
+      tl.to(o, { t: e, duration: 1 }, t)
+        .to(c[e - 1], { autoAlpha: 0, y: -40, duration: 0.35, ease: "power2.in" }, t + 0.1)
+        .to(c[e], { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, t + 0.55)
+        .to({}, { duration: 0.3 });
+    }
+  }
+
+  /* ================= stack page ================= */
+  function stackPage() {
+    const root$ = $("#stack-page");
+    if (!root$) return;
+    const idx = STACKS.findIndex((s) => s.slug === root$.dataset.slug);
+    const stack = STACKS[idx];
+    if (!stack) { root$.innerHTML = `<section class="ct wrap" data-tone="light"><h1 class="ct-title">Not <em>found.</em></h1></section>`; return; }
+    const next = STACKS[(idx + 1) % STACKS.length];
+    document.title = `${stack.title} · lovethislife design`;
+    root$.innerHTML = `
+      <section class="sp-hero" data-tone="light">
+        <div class="wrap">
+          <div class="sp-crumbs"><a class="label" href="/#stacks">← All disciplines</a><span class="label"><b>${pad(idx + 1)}</b> / ${pad(STACKS.length)}</span></div>
+          <span class="label">Discipline — ${stack.short}</span>
+          <h1 class="sp-title" data-chars>${accent(stack.title)}</h1>
+          <div class="sp-meta" data-stagger>
+            <div><span class="label">Focus</span><span>${stack.tagline}</span></div>
+            <div><span class="label">Toolkit</span><span>${stack.tools.length} tools · ${(stack.platforms || []).length} platforms</span></div>
+            <div><span class="label">Surfaces</span><span>${(stack.products || []).length} concept frames</span></div>
+            <div><span class="label">Lead</span><span>${SITE.leader.name} — ${SITE.leader.location}</span></div>
+          </div>
+        </div>
+        <div class="sp-media" id="sp-media"><div class="sp-media-inner"><video muted loop playsinline poster="${stack.image}" id="sp-video"></video><span class="cap">${stack.title} — in motion</span></div></div>
+      </section>
+      <section class="sec" data-tone="light">
+        <div class="wrap two-col">
+          <span class="label">(i) — Overview</span>
+          <p class="lead-xl scrub-words" data-scrub-words>${stack.description}</p>
+          <div class="toolbox"><span class="label">(ii) — Tools we design with</span><div class="chips" data-stagger>${stack.tools.map((t) => `<span class="chip">${t}</span>`).join("")}</div></div>
+        </div>
+      </section>
+      <section class="sec pf" data-tone="light" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head"><span class="label">(iii) — Platforms</span><h2 class="h2" data-words>Made for where <em>it will live.</em></h2><span class="label sec-aside">${(stack.platforms || []).length} platforms · hover a tag</span></div>
+          <div class="pf-rail" aria-hidden="true"><i></i></div>
+          <ul class="pf-grid">${(stack.platforms || []).map((p, i) => `<li class="pf-tag" style="--i:${i};--sw:${((i * 37) % 9) - 4}deg" tabindex="0"><div class="pf-card"><div class="pf-front"><span class="pf-hole"></span><span class="pf-logo">${p.icon ? `<img src="https://cdn.simpleicons.org/${p.icon}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${p.name.replace(/[^A-Za-z]/g, "").slice(0, 2)}'}))" />` : `<b>${p.name.replace(/[^A-Za-z]/g, "").slice(0, 2)}</b>`}</span><strong>${p.name}</strong><small>${pad(i + 1)}</small></div><div class="pf-back"><span class="pf-hole"></span><small>${p.name}</small><p>${p.note}</p><em>In production ✦</em></div></div></li>`).join("")}</ul>
+        </div>
+      </section>
+      <section class="sec" data-tone="light" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head"><span class="label">(iv) — In product</span><h2 class="h2" data-words>Work, <em>framed.</em></h2><span class="label sec-aside">Auto-plays · hover to pause</span></div>
+          ${solutionStageMarkup(stack.products || [])}
+        </div>
+      </section>
+      <section class="gw" data-tone="light">
+        <div class="wrap gw-wall">${(stack.gallery || []).map((g, i) => `
+          <figure class="gw-art gw-art--${i}" data-gw>
+            <span class="gw-wire" aria-hidden="true"></span>
+            <div class="gw-frame"><div class="gw-mat"><div class="gw-img"><img src="${g.src}" alt="${g.title}" loading="lazy" /></div></div></div>
+            <figcaption class="gw-label"><span class="label">Plate ${pad(i + 1)} — ${stack.short}</span><b>${g.title}</b><small>${g.note}</small><i>Still life · Photography © Unsplash</i></figcaption>
+          </figure>`).join("")}
+        </div>
+      </section>
+      <section class="sec" data-tone="light">
+        <div class="wrap">
+          <div class="sec-head"><span class="label">(v) — Skills</span><h2 class="h2" data-words>Depth across <em>the craft.</em></h2><span class="label sec-aside">${(stack.skills || []).length} disciplines</span></div>
+          <ol class="skills" data-stagger>${(stack.skills || []).map((s) => `<li>${s}</li>`).join("")}</ol>
+        </div>
+      </section>
+      <section class="sec" data-tone="dark">
+        <div class="wrap">
+          <div class="sec-head"><span class="label">(vi) — Selected experience</span><h2 class="h2" data-words>Projects we <em>know by heart.</em></h2><span class="label sec-aside">${stack.experiences.length} project types</span></div>
+          <div class="exp" data-stagger>${stack.experiences.map((e, i) => `<article class="exp-item"><span>${pad(i + 1)}</span><h3>${e.title}</h3><p>${e.detail}</p></article>`).join("")}</div>
+        </div>
+      </section>
+      <a class="next" href="/${next.slug}/" data-tone="dark">
+        <video muted loop playsinline preload="none" poster="${next.image}" id="next-video"></video>
+        <div class="wrap"><span class="label">Next discipline — ${pad(((idx + 1) % STACKS.length) + 1)} / ${pad(STACKS.length)}</span><span class="display" data-chars>${accent(next.title)} →</span></div>
+      </a>
+      <section class="sec cta" data-tone="dark">
+        <div class="wrap">
+          <span class="label">(vii) — Next step</span>
+          <h2 class="cta-title" data-words>Want this for <em>your project?</em></h2>
+          <div class="cta-row">
+            <div><span class="label">Enquiries</span><a href="/contact/">Project form →</a></div>
+            <div><span class="label">Discipline</span><span>${stack.title}</span></div>
+            <div><span class="label">Local time</span><span><time data-clock>--:--</time> PT</span></div>
+            <a class="btn" data-magnetic href="/contact/?stack=${encodeURIComponent(stack.title)}"><span>Talk with ${SITE.leader.name} <span class="ico">→</span></span></a>
+          </div>
+        </div>
+      </section>`;
+    lazyVideo($("#sp-video"), stack.video);
+    lazyVideo($("#next-video"), next.video);
+    $$("[data-gw]").forEach((art, i) => {
+      if (!motion) return;
+      const fr = $(".gw-frame", art), img = $(".gw-img img", art);
+      G.fromTo(fr, { rotationY: i ? -28 : 28, rotationZ: i ? 3 : -3, y: 80, transformPerspective: 1400 }, { rotationY: 0, rotationZ: 0, y: 0, ease: "none", scrollTrigger: { trigger: art, start: "top bottom", end: "center 55%", scrub: 1 } });
+      G.fromTo(img, { yPercent: -8, scale: 1.18 }, { yPercent: 8, scale: 1.04, ease: "none", scrollTrigger: { trigger: art, start: "top bottom", end: "bottom top", scrub: true } });
+      if (finePointer) {
+        art.addEventListener("pointermove", (e) => { const r = art.getBoundingClientRect(); G.to(fr, { rotationY: ((e.clientX - r.left) / r.width - 0.5) * 12, rotationX: -((e.clientY - r.top) / r.height - 0.5) * 9, duration: 0.8, ease: "power3", overwrite: "auto" }); });
+        art.addEventListener("pointerleave", () => G.to(fr, { rotationY: 0, rotationX: 0, duration: 1.2, ease: "power3", overwrite: "auto" }));
+      }
+    });
+    $$(".pf-tag").forEach((t) => t.addEventListener("click", () => t.classList.toggle("is-flip")));
+    const inner = $(".sp-media-inner");
+    if (motion) G.fromTo(inner, { clipPath: "inset(10% 18% 10% 18% round 20px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: "#sp-media", start: "top 85%", end: "top top", scrub: true } });
+    else inner.style.clipPath = "none";
+  }
+
+  function solutionStageMarkup(products) {
+    if (!products.length) return "";
+    const first = products[0];
+    const det = (p) => (p.details || []).map((d) => `<li>${d}</li>`).join("");
+    const blt = (p) => (p.built || []).map((d) => `<span class="chip">${d}</span>`).join("");
+    return `
+      <div class="solution-stage" data-solution-stage>
+        <div class="solution-stage-grid">
+          <ol class="solution-list" aria-label="Solutions">${products.map((p, i) => `<li><button type="button" class="solution-item ${i ? "" : "is-active"}" data-index="${i}" aria-pressed="${!i}"><span class="solution-num">${pad(i + 1)}</span><span class="solution-item-body"><strong>${p.title}</strong><em>${(p.built || [p.device]).join(" · ")}</em></span></button></li>`).join("")}</ol>
+          <div class="solution-viewport">
+            <div class="solution-viewport-meta"><span><i data-solution-index>01</i> / ${pad(products.length)} — Look</span><span data-solution-device>${first.device || "product"}</span></div>
+            <div class="solution-frames">${products.map((p, i) => `
+              <figure class="solution-frame ${i ? "" : "is-active"}" data-frame="${i}">
+                <div class="sf-look"><img src="${p.still || p.look || p.src}" alt="" ${i ? 'loading="lazy"' : ""} /></div>
+                <div class="sf-screen sf-screen--${p.device || "desktop"}"><div class="sf-bar"><i></i><i></i><i></i></div><img src="${p.src}" alt="${p.alt}" ${i ? 'loading="lazy"' : ""} /></div>
+                ${p.item ? `<div class="sf-tag"><span class="sf-hole"></span><img src="${p.item.src}" alt="${p.item.name}" loading="lazy" /><b>${p.item.name}</b><span>${p.item.price}</span></div>` : ""}
+                <span class="sf-mark">${pad(i + 1)}</span>
+              </figure>`).join("")}</div>
+            <div class="solution-progress" aria-hidden="true"><i data-solution-progress></i></div>
+            <div class="solution-caption">
+              <div><h3 data-solution-title>${first.title}</h3><p data-solution-copy>${first.solution || ""}</p></div>
+              <div><ul class="sf-details" data-solution-details>${det(first)}</ul><div class="chips sf-built" data-solution-built>${blt(first)}</div></div>
+            </div>
+            <div class="solution-thumbs">${products.map((p, i) => `<button type="button" class="solution-thumb ${i ? "" : "is-active"}" data-index="${i}" aria-label="${p.title}"><img src="${p.still || p.look || p.src}" alt="" loading="lazy" /></button>`).join("")}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function solutionStages() {
+    const slugRoot = $("#stack-page");
+    if (!slugRoot) return;
+    const source = STACKS.find((s) => s.slug === slugRoot.dataset.slug)?.products || [];
+    $$("[data-solution-stage]").forEach((stage) => {
+      let index = 0, timer = null, raf = null, start = 0;
+      const DUR = 4500;
+      const $s = (k) => $(`[data-solution-${k}]`, stage);
+      const frames = $(".solution-frames", stage);
+      function setActive(n) {
+        index = (n + source.length) % source.length;
+        const item = source[index];
+        $$(".solution-item", stage).forEach((el) => { const on = +el.dataset.index === index; el.classList.toggle("is-active", on); el.setAttribute("aria-pressed", String(on)); });
+        $$(".solution-frame", stage).forEach((el) => el.classList.toggle("is-active", +el.dataset.frame === index));
+        $$(".solution-thumb", stage).forEach((el) => el.classList.toggle("is-active", +el.dataset.index === index));
+        $s("title").textContent = item.title;
+        $s("copy").textContent = item.solution || "";
+        $s("index").textContent = pad(index + 1);
+        $s("device").textContent = item.device || "product";
+        $s("details").innerHTML = (item.details || []).map((d) => `<li>${d}</li>`).join("");
+        $s("built").innerHTML = (item.built || []).map((d) => `<span class="chip">${d}</span>`).join("");
+        startProgress();
+      }
+      const tick = (now) => { const t = Math.min(1, (now - start) / DUR); $s("progress").style.transform = `scaleX(${t})`; if (t < 1) raf = requestAnimationFrame(tick); };
+      function stop() { clearInterval(timer); cancelAnimationFrame(raf); }
+      function startProgress() { stop(); if (reduced) return; start = performance.now(); raf = requestAnimationFrame(tick); timer = setInterval(() => setActive(index + 1), DUR); }
+      stage.addEventListener("click", (e) => { const b = e.target.closest("[data-index]"); if (b) setActive(+b.dataset.index); });
+      stage.addEventListener("mouseenter", stop);
+      stage.addEventListener("mouseleave", startProgress);
+      // 3D tilt of the frame
+      if (motion && finePointer) {
+        frames.addEventListener("pointermove", (e) => { const r = frames.getBoundingClientRect(); frames.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); frames.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); });
+        frames.addEventListener("pointerleave", () => { frames.style.setProperty("--mx", 0); frames.style.setProperty("--my", 0); });
+      }
+      setActive(0);
+    });
+  }
+
+  /* ================= contact page ================= */
+  function contactForm() {
+    const form = $("#contact-form");
+    if (!form) return;
+    const pills = $("#stack-pills");
+    const preset = new URLSearchParams(location.search).get("stack");
+    if (pills) {
+      const opts = [...STACKS.map((s) => s.title), "Not sure yet"];
+      pills.innerHTML = opts.map((o, i) => `<label><input type="radio" name="stack" value="${o}" ${(preset ? preset === o : i === opts.length - 1) ? "checked" : ""} /><span>${o}</span></label>`).join("");
+    }
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const get = (k) => String(d.get(k) || "");
+      const brief = `Hi ${SITE.leader.name},\n\nProject: ${get("stack") || "General"}\n\n${get("message")}\n\n— ${get("name")}${get("company") ? `, ${get("company")}` : ""}`;
+      const url = (SITE.freelancer && SITE.freelancer.url) || "https://www.freelancer.com/u/floatingfish29";
+      const label = $(".btn-label", form), note = $("#form-note");
+      const done = (copied) => {
+        if (label) label.textContent = copied ? "Brief copied ✓ — opening Freelancer" : "Opening Freelancer…";
+        if (note) note.textContent = copied ? "Your brief is on the clipboard. Paste it into a message on Christina's profile." : "Couldn't copy automatically — select your brief above, copy it, then paste it on Freelancer.";
+        window.open(url, "_blank", "noopener");
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(brief).then(() => done(true), () => done(false));
+      else {
+        const ta = document.createElement("textarea"); ta.value = brief; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+        let ok = false; try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+        ta.remove(); done(ok);
+      }
+    });
+  }
+
+  /* ================= boot ================= */
+  document.addEventListener("DOMContentLoaded", () => {
+    renderHeader();
+    renderFooter();
+    clock();
+    scrollProgress();
+    smooth();
+    // build page content first, then wire scroll animations in document order
+    const heroIntro = heroSetup();
+    engine();
+    marquee();
+    canvasStudio();
+    stats();
+    editSuite();
+    showcase();
+    stackRows();
+    corridor();
+    reel();
+    places();
+    method();
+    lazyVideo($("#cta-video"), ED.ctaVideo);
+    stackPage();
+    solutionStages();
+    contactPage();
+    contactForm();
+    reveals();
+    magnetic();
+    themes();
+    clock();
+    if (ST) {
+      ST.sort();
+      ST.refresh();
+      window.addEventListener("load", () => ST.refresh());
+    }
+    preloader(() => heroIntro && heroIntro());
+  });
+})();
