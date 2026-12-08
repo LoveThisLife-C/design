@@ -179,24 +179,16 @@
           ${solutionStageMarkup(stack.products || [])}
         </div>
       </section>
-      <section class="gw" data-tone="light">
-        <div class="wrap gw-wall">${(stack.gallery || []).map((g, i) => `
-          <figure class="gw-art gw-art--${i}" data-gw>
-            <span class="gw-wire" aria-hidden="true"></span>
-            <div class="gw-frame"><div class="gw-mat"><div class="gw-img"><img src="${g.src}" alt="${g.title}" loading="lazy" /></div></div></div>
-            <figcaption class="gw-label"><span class="label">Plate ${pad(i + 1)} — ${stack.short}</span><b>${g.title}</b><small>${g.note}</small><i>Still life · Photography © Unsplash</i></figcaption>
-          </figure>`).join("")}
-        </div>
-      </section>
+      ${pastMarkup(stack)}
       <section class="sec" data-tone="light">
         <div class="wrap">
-          <div class="sec-head"><span class="label">(v) — Skills</span><h2 class="h2" data-words>Depth across <em>the craft.</em></h2><span class="label sec-aside">${(stack.skills || []).length} disciplines</span></div>
+          <div class="sec-head"><span class="label">(vi) — Skills</span><h2 class="h2" data-words>Depth across <em>the craft.</em></h2><span class="label sec-aside">${(stack.skills || []).length} disciplines</span></div>
           <ol class="skills" data-stagger>${(stack.skills || []).map((s) => `<li>${s}</li>`).join("")}</ol>
         </div>
       </section>
       <section class="sec" data-tone="dark">
         <div class="wrap">
-          <div class="sec-head"><span class="label">(vi) — Selected experience</span><h2 class="h2" data-words>Projects we <em>know by heart.</em></h2><span class="label sec-aside">${stack.experiences.length} project types</span></div>
+          <div class="sec-head"><span class="label">(vii) — Selected experience</span><h2 class="h2" data-words>Projects we <em>know by heart.</em></h2><span class="label sec-aside">${stack.experiences.length} project types</span></div>
           <div class="exp" data-stagger>${stack.experiences.map((e, i) => `<article class="exp-item"><span>${pad(i + 1)}</span><h3>${e.title}</h3><p>${e.detail}</p></article>`).join("")}</div>
         </div>
       </section>
@@ -206,7 +198,7 @@
       </a>
       <section class="sec cta" data-tone="dark">
         <div class="wrap">
-          <span class="label">(vii) — Next step</span>
+          <span class="label">(viii) — Next step</span>
           <h2 class="cta-title" data-words>Want this for <em>your project?</em></h2>
           <div class="cta-row">
             <div><span class="label">Enquiries</span><a href="/contact/">Project form →</a></div>
@@ -218,20 +210,46 @@
       </section>`;
     lazyVideo($("#sp-video"), stack.video);
     lazyVideo($("#next-video"), next.video);
-    $$("[data-gw]").forEach((art, i) => {
+    $$("[data-pw]").forEach((it) => {
       if (!motion) return;
-      const fr = $(".gw-frame", art), img = $(".gw-img img", art);
-      G.fromTo(fr, { rotationY: i ? -28 : 28, rotationZ: i ? 3 : -3, y: 80, transformPerspective: 1400 }, { rotationY: 0, rotationZ: 0, y: 0, ease: "none", scrollTrigger: { trigger: art, start: "top bottom", end: "center 55%", scrub: 1 } });
-      G.fromTo(img, { yPercent: -8, scale: 1.18 }, { yPercent: 8, scale: 1.04, ease: "none", scrollTrigger: { trigger: art, start: "top bottom", end: "bottom top", scrub: true } });
-      if (finePointer) {
-        art.addEventListener("pointermove", (e) => { const r = art.getBoundingClientRect(); G.to(fr, { rotationY: ((e.clientX - r.left) / r.width - 0.5) * 12, rotationX: -((e.clientY - r.top) / r.height - 0.5) * 9, duration: 0.8, ease: "power3", overwrite: "auto" }); });
-        art.addEventListener("pointerleave", () => G.to(fr, { rotationY: 0, rotationX: 0, duration: 1.2, ease: "power3", overwrite: "auto" }));
-      }
+      const box = $(".pw-img", it), img = $("img", box);
+      G.fromTo(box, { clipPath: "inset(14% 10% 14% 10%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: it, start: "top 92%", end: "top 35%", scrub: true } });
+      G.fromTo(img, { yPercent: -7, scale: 1.18 }, { yPercent: 7, scale: 1.04, ease: "none", scrollTrigger: { trigger: it, start: "top bottom", end: "bottom top", scrub: true } });
+      G.from($$(".pw-body > *", it), { y: 34, opacity: 0, duration: 1, stagger: 0.07, ease: "power3.out", scrollTrigger: { trigger: it, start: "top 75%", once: true } });
     });
     $$(".pf-tag").forEach((t) => t.addEventListener("click", () => t.classList.toggle("is-flip")));
     const inner = $(".sp-media-inner");
     if (motion) G.fromTo(inner, { clipPath: "inset(10% 18% 10% 18% round 20px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: "#sp-media", start: "top 85%", end: "top top", scrub: true } });
     else inner.style.clipPath = "none";
+  }
+
+  /* Past work: real client projects (review quoted), portfolio pieces and labelled studio concepts. */
+  function pastMarkup(stack) {
+    const past = stack.past || [];
+    if (!past.length) return "";
+    const clients = past.filter((p) => p.kind === "client");
+    const avg = clients.length ? (clients.reduce((s, p) => s + p.r, 0) / clients.length).toFixed(1) : "";
+    const badge = (p) => p.kind === "client" ? `<span class="pw-badge pw-badge--client">★ ${p.r.toFixed(1)} · Freelancer client</span>`
+      : p.kind === "portfolio" ? `<span class="pw-badge">Portfolio piece</span>` : `<span class="pw-badge pw-badge--concept">Studio concept</span>`;
+    return `<section class="sec pw" data-tone="light" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head"><span class="label">(v) — Past work</span><h2 class="h2" data-words>Real projects, <em>real reviews.</em></h2><span class="label sec-aside">${clients.length ? `${clients.length} client project${clients.length > 1 ? "s" : ""} · ★ ${avg}` : `${past.length} projects`}</span></div>
+          <div class="pw-list">${past.map((p, i) => `
+            <article class="pw-item${i % 2 ? " pw-item--r" : ""}" data-pw>
+              <div class="pw-img"><img src="${p.img}" alt="" loading="lazy" /></div>
+              <div class="pw-body">
+                <div class="pw-meta"><span class="label">${pad(i + 1)} / ${pad(past.length)}</span>${badge(p)}</div>
+                <h3>${p.t}</h3>
+                <p>${p.d}</p>
+                <ul class="pw-tags">${p.tags.map((t) => `<li>${t}</li>`).join("")}</ul>
+                ${p.q ? `<blockquote class="pw-q"><p>“${p.q}”</p><cite>Verified client review · Freelancer.com</cite></blockquote>` : ""}
+                <a class="pw-link" href="/contact/?stack=${encodeURIComponent(stack.title)}">Have something similar in mind? <span>→</span></a>
+              </div>
+            </article>`).join("")}
+          </div>
+          <p class="pw-note">Reviews are quoted from verified Freelancer.com clients, names withheld. Studio concepts are self-initiated ideas. Photography is illustrative (Unsplash).</p>
+        </div>
+      </section>`;
   }
 
   function solutionStageMarkup(products) {
