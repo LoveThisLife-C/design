@@ -80,11 +80,77 @@ function device(ua = "") {
   return [type, br, os].filter(Boolean).join(" · ");
 }
 
-// "https://www.google.com/search?q=…" → "google.com"; internal/empty → "Direct"
-function source(v) {
-  if (v.utm) return v.utm;
-  if (!v.ref) return "Direct";
-  try { return new URL(v.ref).hostname.replace(/^www\./, ""); } catch { return "Direct"; }
+/* ---------- where they came from: LinkedIn, ChatGPT, Claude, Google… ---------- */
+// [pattern matched against the referrer host or utm_source, friendly name]
+const SOURCES = [
+  [/(^|\.)linkedin\.com$|^lnkd\.in$|^linkedin$/, "LinkedIn"],
+  [/(^|\.)chatgpt\.com$|^chat\.openai\.com$|^openai\.com$|^chatgpt/, "ChatGPT"],
+  [/(^|\.)claude\.ai$|^claude/, "Claude"],
+  [/(^|\.)perplexity\.ai$|^perplexity/, "Perplexity"],
+  [/^gemini\.google\.com$|^bard\.google\.com$|^gemini/, "Gemini"],
+  [/^copilot\.microsoft\.com$|^copilot/, "Copilot"],
+  [/(^|\.)deepseek\.com$|^deepseek/, "DeepSeek"],
+  [/(^|\.)grok\.com$|^grok/, "Grok"],
+  [/(^|\.)you\.com$/, "You.com"],
+  [/(^|\.)phind\.com$/, "Phind"],
+  [/^mail\.google\.com$/, "Gmail"],
+  [/(^|\.)outlook\.(live|office|office365)\.com$/, "Outlook"],
+  [/(^|\.)google\.[a-z.]+$|^google$/, "Google"],
+  [/(^|\.)bing\.com$|^bing$/, "Bing"],
+  [/(^|\.)duckduckgo\.com$/, "DuckDuckGo"],
+  [/(^|\.)search\.yahoo\.com$|(^|\.)yahoo\.com$/, "Yahoo"],
+  [/(^|\.)yandex\.[a-z]+$/, "Yandex"],
+  [/(^|\.)baidu\.com$/, "Baidu"],
+  [/(^|\.)ecosia\.org$/, "Ecosia"],
+  [/(^|\.)brave\.com$/, "Brave Search"],
+  [/(^|\.)freelancer\.[a-z.]+$|^freelancer$/, "Freelancer"],
+  [/(^|\.)upwork\.com$/, "Upwork"],
+  [/(^|\.)fiverr\.com$/, "Fiverr"],
+  [/(^|\.)github\.com$/, "GitHub"],
+  [/(^|\.)facebook\.com$|^fb\.me$|^facebook$|^fb$/, "Facebook"],
+  [/(^|\.)instagram\.com$|^instagram$|^ig$/, "Instagram"],
+  [/^t\.co$|(^|\.)x\.com$|(^|\.)twitter\.com$|^twitter$|^x$/, "X / Twitter"],
+  [/(^|\.)threads\.net$/, "Threads"],
+  [/(^|\.)reddit\.com$|^reddit$/, "Reddit"],
+  [/(^|\.)youtube\.com$|^youtu\.be$|^youtube$/, "YouTube"],
+  [/(^|\.)tiktok\.com$|^tiktok$/, "TikTok"],
+  [/(^|\.)pinterest\.[a-z.]+$|^pin\.it$/, "Pinterest"],
+  [/(^|\.)behance\.net$/, "Behance"],
+  [/(^|\.)dribbble\.com$/, "Dribbble"],
+  [/(^|\.)medium\.com$/, "Medium"],
+  [/(^|\.)producthunt\.com$/, "Product Hunt"],
+  [/(^|\.)news\.ycombinator\.com$/, "Hacker News"],
+  [/^t\.me$|(^|\.)telegram\.org$|^telegram$/, "Telegram"],
+  [/(^|\.)whatsapp\.com$|^wa\.me$|^whatsapp$/, "WhatsApp"],
+  [/(^|\.)slack\.com$/, "Slack"],
+  [/(^|\.)discord\.com$|^discord\.gg$/, "Discord"],
+  [/^design\.lovethislife\.studio$/, "Design site (lovethislife design)"],
+  [/(^|\.)lovethislife\.studio$/, "Engineering site (lovethislife.studio)"],
+];
+// in-app browsers name themselves in the user agent even when they hide the referrer
+const APPS = [[/LinkedInApp/i, "LinkedIn"], [/Instagram/i, "Instagram"], [/FBAN|FBAV|FB_IAB|FBIOS/i, "Facebook"], [/musical_ly|BytedanceWebview|TikTok/i, "TikTok"], [/Twitter/i, "X / Twitter"], [/Snapchat/i, "Snapchat"], [/Pinterest/i, "Pinterest"], [/\bLine\//i, "LINE"], [/WhatsApp/i, "WhatsApp"], [/Telegram/i, "Telegram"], [/Reddit/i, "Reddit"], [/GSA\//, "Google app"]];
+const named = (x) => { const k = String(x || "").toLowerCase().replace(/^www\./, ""); const m = SOURCES.find(([re]) => re.test(k)); return m ? m[1] : ""; };
+const refHost = (v) => { try { return new URL(v.ref).hostname.replace(/^www\./, ""); } catch { return ""; } };
+// → { name: "LinkedIn", how: "app" | "link" | "tag" | "", detail: "linkedin.com/feed" }
+function origin(v) {
+  const host = refHost(v);
+  if (host) {
+    let detail = host;
+    try { const u = new URL(v.ref); if (u.pathname.length > 1) detail += u.pathname.slice(0, 60); } catch {}
+    return { name: named(host) || host, how: "link", detail };
+  }
+  const tag = String(v.utm || "").split(" / ")[0];
+  if (tag) return { name: named(tag) || tag, how: "tag", detail: v.utm };
+  const app = APPS.find(([re]) => re.test(v.ua || ""));
+  if (app) return { name: app[1], how: "app", detail: "" };
+  return { name: "Direct", how: "", detail: "" };
+}
+const source = (v) => origin(v).name;
+function sourceLine(v) {
+  const o = origin(v);
+  if (o.name === "Direct") return "🔗 From: <b>Direct</b> <i>(typed the address, a bookmark, or an app that hides where it came from)</i>";
+  const how = o.how === "app" ? " <i>(in-app browser)</i>" : o.how === "tag" ? ` <i>(${esc(o.detail)})</i>` : o.detail && o.detail !== o.name ? ` <i>(${esc(o.detail)})</i>` : "";
+  return `🔗 From: <b>${esc(o.name)}</b>${how}`;
 }
 const exitOf = (v) => {
   if (v.out) { try { const u = new URL(v.out); return u.protocol.startsWith("http") ? `${u.hostname.replace(/^www\./, "")}${u.pathname.length > 1 ? u.pathname : ""}` : v.out.split("?")[0]; } catch { return v.out; } }
@@ -98,6 +164,7 @@ function render(v) {
   const opt = (x) => x || null; // optional lines are dropped when empty
   const lines = [
     `${head} · ${esc(v.host || v.site)}`,
+    sourceLine(v),
     "",
     `📍 ${flag(v.cc)} <b>${esc(place(v))}</b>`,
     opt(network(v)),
@@ -105,7 +172,6 @@ function render(v) {
     opt(v.ip && `🔢 IP <code>${esc(v.ip)}</code>`),
     "",
     `🕒 ${esc(when(v.ts))}${v.vtz && v.vtz !== TZ ? ` · their time ${esc(new Intl.DateTimeFormat("en-US", { timeZone: v.vtz, hour: "numeric", minute: "2-digit" }).format(v.ts))}` : ""}`,
-    `🔗 From: <b>${esc(source(v))}</b>${v.ref && source(v) !== "Direct" && !v.utm ? ` — ${esc(v.ref.slice(0, 120))}` : ""}`,
     `💻 ${esc([device(v.ua), v.scr, v.lang].filter(Boolean).join(" · "))}`,
     "",
     "🧭 <b>Journey</b>",
@@ -118,4 +184,4 @@ function render(v) {
   return lines.filter((l) => l !== null).join("\n");
 }
 
-module.exports = { TZ, DAY, redis, hasRedis, tg, ipInfo, network, esc, dur, when, flag, place, short, device, source, exitOf, spent, render, env };
+module.exports = { origin, TZ, DAY, redis, hasRedis, tg, ipInfo, network, esc, dur, when, flag, place, short, device, source, exitOf, spent, render, env };

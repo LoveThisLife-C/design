@@ -24,6 +24,7 @@ module.exports = async (req, res) => {
   res.status(200).end("sent");
 };
 
+const AI = new Set(["ChatGPT", "Claude", "Perplexity", "Gemini", "Copilot", "DeepSeek", "Grok", "You.com", "Phind"]);
 const top = (arr, n = 5) => {
   const m = new Map();
   arr.forEach((k) => k && m.set(k, (m.get(k) || 0) + 1));
@@ -51,7 +52,8 @@ function summary(V, now) {
     `📶 <b>Networks</b>: ${list(top(V.map((v) => v.net?.org || v.net?.isp), 5))}`,
     `🛡 VPN / data centre: ${V.filter((v) => v.net?.hosting || v.net?.proxy).length} · 📱 Mobile: ${V.filter((v) => v.net?.mobile).length}`,
     "",
-    `🔗 <b>Sources</b>: ${list(top(V.map(L.source), 6))}`,
+    `🔗 <b>Where they came from</b>: ${list(top(V.map(L.source), 8))}`,
+    `🤖 From AI assistants (ChatGPT, Claude, Perplexity…): <b>${V.filter((v) => AI.has(L.source(v))).length}</b>`,
     `📄 <b>Top pages</b>: ${list(top(V.flatMap((v) => v.pages.map((p) => `${v.site === "design" ? "design" : ""}${p.p}`)), 6))}`,
     `🚪 <b>Exits</b>: ${list(top(V.map((v) => L.exitOf(v) || `last on ${v.pages[v.pages.length - 1]?.p}`), 6))}`,
     `💻 ${list(top(V.map((v) => L.device(v.ua).split(" · ")[0]), 3))}`,
