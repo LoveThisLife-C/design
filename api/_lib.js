@@ -71,7 +71,6 @@ function network(v) {
   const kind = n.hosting || n.proxy ? "🛡 <b>VPN / data centre</b> — real location hidden" : n.mobile ? "📱 Mobile network" : "🏠 Home / office internet";
   return `${kind}\n📶 ${esc(name)}${n.asn ? ` <i>(${esc(String(n.asn).split(" ")[0])})</i>` : ""}`;
 }
-const mapLink = (v) => (v.lat && v.lon ? `🗺 <a href="https://www.google.com/maps?q=${v.lat},${v.lon}">Open map</a> <i>(area, not exact address)</i>` : "");
 const short = (v) => [v.city, v.cc].filter(Boolean).join(", ") || "Unknown";
 
 function device(ua = "") {
@@ -101,7 +100,6 @@ function render(v) {
     `${head} · ${esc(v.host || v.site)}`,
     "",
     `📍 ${flag(v.cc)} <b>${esc(place(v))}</b>`,
-    opt(mapLink(v)),
     opt(network(v)),
     opt(v.vtz && v.iptz && v.vtz !== v.iptz && !(v.net?.hosting || v.net?.proxy) && `⚠️ Device time zone ${esc(v.vtz)} ≠ IP location ${esc(v.iptz)} — travelling or on a VPN?`),
     opt(v.ip && `🔢 IP <code>${esc(v.ip)}</code>`),

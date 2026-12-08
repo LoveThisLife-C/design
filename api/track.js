@@ -76,8 +76,6 @@ async function update(b, h, ua) {
     v.lat = v.lat || n.lat || null; v.lon = v.lon || n.lon || null; v.iptz = v.iptz || clip(n.iptz, 50);
     const msg = await L.tg("sendMessage", { text: L.render(v) });
     v.mid = msg?.result?.message_id || null;
-    // a silent map pin under the alert, so where they are is visible at a glance
-    if (v.mid && v.lat && v.lon) await L.tg("sendLocation", { latitude: v.lat, longitude: v.lon, reply_to_message_id: v.mid, disable_notification: true });
     await L.redis(["SET", key, JSON.stringify(v), "EX", TTL], ["ZADD", "visits", now, b.sid], ["ZREMRANGEBYSCORE", "visits", 0, now - 8 * L.DAY]);
     return;
   }
