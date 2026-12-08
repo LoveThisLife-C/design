@@ -39,3 +39,21 @@ Open http://localhost:3001 (add `?intro` to replay the opening).
 1. Push this folder as its own repo (or as a folder of one, with **Root Directory** set to it).
 2. Framework: Other / static. `vercel.json` handles clean URLs.
 3. Add the domain `design.lovethislife.studio` in Vercel → Domains, and point a `CNAME` record for `design` to `cname.vercel-dns.com`.
+
+## Visitor alerts (Telegram)
+
+`js/track.js` (on every page) → `api/track.js` (Vercel function) → Telegram.
+A new visit sends an alert (location, time, source, device); the same message is edited as
+they browse (pages + time on each) and ends with where they left. `api/report.js` sends a
+summary of both sites every day at 5 AM PST — the cron lives in the engineering project's `vercel.json`.
+
+Vercel → Project → Settings → Environment Variables (same values on both projects):
+
+| Name | Value |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN` | from @BotFather |
+| `TELEGRAM_CHAT_ID` | your chat id |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | one free Upstash Redis DB shared by both sites |
+| `CRON_SECRET` | any long random string |
+
+Test the report: `https://lovethislife.studio/api/report?key=CRON_SECRET&dry=1`
