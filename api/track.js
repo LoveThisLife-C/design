@@ -65,12 +65,19 @@ async function update(b, h, ua) {
       zip: clip(h["x-vercel-ip-postal-code"], 12), lat: parseFloat(h["x-vercel-ip-latitude"]) || null, lon: parseFloat(h["x-vercel-ip-longitude"]) || null,
       iptz: clip(h["x-vercel-ip-timezone"], 50), district: "", net: {},
     };
-    const n = await L.ipInfo(ip);
+    // network lookup, cached per IP for a week (the free lookup allows ~45 requests/min)
+    const [hit] = await L.redis(["GET", `ip:${ip}`]);
+    const n = hit ? JSON.parse(hit) : await L.ipInfo(ip);
+    if (!hit && Object.keys(n).length) await L.redis(["SET", `ip:${ip}`, JSON.stringify(n), "EX", 7 * 86400]);
+    if (n.region && /^[A-Z0-9]{1,3}$/.test(v.region) && (!n.cc || n.cc === v.cc)) v.region = clip(n.region, 80); // "CA" → "California"
+    if (!v.city) { v.city = clip(n.city, 80); v.region = v.region || clip(n.region, 80); v.cc = v.cc || clip(n.cc, 2).toUpperCase(); }
     v.net = { isp: clip(n.isp, 80), org: clip(n.org, 80), asn: clip(n.asn, 60), mobile: !!n.mobile, proxy: !!n.proxy, hosting: !!n.hosting };
     v.zip = v.zip || clip(n.zip, 12); v.district = clip(n.district, 60);
     v.lat = v.lat || n.lat || null; v.lon = v.lon || n.lon || null; v.iptz = v.iptz || clip(n.iptz, 50);
     const msg = await L.tg("sendMessage", { text: L.render(v) });
     v.mid = msg?.result?.message_id || null;
+    // a silent map pin under the alert, so where they are is visible at a glance
+    if (v.mid && v.lat && v.lon) await L.tg("sendLocation", { latitude: v.lat, longitude: v.lon, reply_to_message_id: v.mid, disable_notification: true });
     await L.redis(["SET", key, JSON.stringify(v), "EX", TTL], ["ZADD", "visits", now, b.sid], ["ZREMRANGEBYSCORE", "visits", 0, now - 8 * L.DAY]);
     return;
   }

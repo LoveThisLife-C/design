@@ -38,12 +38,12 @@ async function ipInfo(ip) {
   if (!ip || PRIVATE.test(ip)) return {};
   const get = (u) => fetch(u, { signal: AbortSignal.timeout(1800) }).then((r) => r.json());
   try {
-    const d = await get(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,city,district,zip,lat,lon,timezone,isp,org,as,mobile,proxy,hosting`);
-    if (d.status === "success") return { isp: d.isp, org: d.org, asn: d.as, mobile: d.mobile, proxy: d.proxy, hosting: d.hosting, zip: d.zip, lat: d.lat, lon: d.lon, district: d.district, iptz: d.timezone };
+    const d = await get(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,countryCode,regionName,city,district,zip,lat,lon,timezone,isp,org,as,mobile,proxy,hosting`);
+    if (d.status === "success") return { cc: d.countryCode, region: d.regionName, city: d.city, isp: d.isp, org: d.org, asn: d.as, mobile: d.mobile, proxy: d.proxy, hosting: d.hosting, zip: d.zip, lat: d.lat, lon: d.lon, district: d.district, iptz: d.timezone };
   } catch {}
   try {
-    const d = await get(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,postal,latitude,longitude,timezone,connection`);
-    if (d.success) return { isp: d.connection?.isp, org: d.connection?.org, asn: d.connection?.asn ? `AS${d.connection.asn}` : "", zip: d.postal, lat: d.latitude, lon: d.longitude, iptz: d.timezone?.id };
+    const d = await get(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,country_code,region,city,postal,latitude,longitude,timezone,connection`);
+    if (d.success) return { cc: d.country_code, region: d.region, city: d.city, isp: d.connection?.isp, org: d.connection?.org, asn: d.connection?.asn ? `AS${d.connection.asn}` : "", zip: d.postal, lat: d.latitude, lon: d.longitude, iptz: d.timezone?.id };
   } catch {}
   return {};
 }
