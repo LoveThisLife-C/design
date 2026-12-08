@@ -363,6 +363,28 @@
 .lv-tl { position: relative; display: block; height: 30px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 1px, transparent 1px 12px) 0 50% / 100% 8px no-repeat, #121212; }
 .lv-tl-fill { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(208,17,43,.35), rgba(208,17,43,.6)); transform-origin: 0 50%; transform: scaleX(0); }
 .lv-tl-fill::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: #ff2e43; }
+.lv-device--app { padding: 0 !important; }
+.lv-store { position: relative; z-index: 4; display: flex; align-items: center; gap: 14px; max-width: 520px; margin: 0 auto clamp(26px, 3vw, 40px); padding: 14px 16px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(11,11,11,.06), 0 24px 50px -28px rgba(11,11,11,.4); transition: transform .5s var(--ease); }
+.lv-store:hover { transform: translateY(-3px); }
+.lv-icon { width: 58px; height: 58px; border-radius: 14px; box-shadow: 0 0 0 1px rgba(11,11,11,.08); }
+.lv-store-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.lv-store-t b { font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: #111; }
+.lv-store-t small, .lv-store-r small { font-size: 12px; color: rgba(11,11,11,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-store-r { display: grid; justify-items: end; gap: 2px; }
+.lv-store-r b { font-size: 14px; color: #111; }
+.lv-get { padding: 8px 18px; border-radius: 99px; background: #eef1f6; color: #0071e3; font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.lv-fan { position: relative; height: clamp(360px, 38vw, 600px); }
+.lv-card { position: absolute; top: 0; left: 50%; width: clamp(150px, 15.5vw, 250px); margin-left: calc(clamp(150px, 15.5vw, 250px) / -2); border-radius: clamp(16px, 1.6vw, 26px); box-shadow: 0 40px 70px -34px rgba(11,11,11,.55), 0 0 0 1px rgba(11,11,11,.06); background: #ddd; }
+.lv-card--0 { top: 7%; transform: translateX(-98%) rotate(-7deg); }
+.lv-card--1 { z-index: 2; }
+.lv-card--2 { top: 7%; transform: translateX(98%) rotate(7deg); }
+@media (max-width: 900px) {
+  .lv-fan { height: 76vw; }
+  .lv-card { width: 33vw; margin-left: -16.5vw; border-radius: 14px; }
+  .lv-store { gap: 10px; padding: 10px 12px; }
+  .lv-icon { width: 46px; height: 46px; border-radius: 11px; }
+  .lv-get { display: none; }
+}
 .ar { margin-top: clamp(40px, 5vw, 70px); }
 .lv-list + .ar { margin-top: clamp(110px, 14vw, 200px); }
 .ar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--fg); }

@@ -223,6 +223,15 @@
       if (note && !isMobile()) G.fromTo(note, { y: 80, rotation: -7 }, { y: -60, rotation: -2, ease: "none", scrollTrigger: { trigger: it, start: "top bottom", end: "bottom top", scrub: true } });
       G.from($$(".lv-info > *", it), { y: 30, opacity: 0, duration: 1, stagger: 0.07, ease: "power3.out", scrollTrigger: { trigger: it, start: "top 70%", once: true } });
     });
+    $$(".lv-device--app").forEach((d) => {
+      if (!motion) return;
+      const [a, b, c] = $$(".lv-card", d);
+      const st = { trigger: d, start: "top 85%", end: "center 45%", scrub: 1 };
+      G.from(a, { x: 0, rotation: 0, y: 30, ease: "none", scrollTrigger: st });
+      G.from(c, { x: 0, rotation: 0, y: 30, ease: "none", scrollTrigger: { ...st } });
+      G.from(b, { y: 90, ease: "none", scrollTrigger: { ...st } });
+      G.from($(".lv-store", d), { y: 40, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: d, start: "top 80%", once: true } });
+    });
     $$("[data-film]").forEach((pl) => {
       const v = $("video", pl), fill = $(".lv-tl-fill", pl), tc = $(".lv-tc", pl), btn = $("[data-film-sound]", pl.closest(".lv"));
       const t2 = (n) => String(Math.floor(n)).padStart(2, "0");
@@ -258,21 +267,30 @@
   function pastMarkup(stack) {
     const past = stack.past || [];
     if (!past.length) return "";
-    const lives = past.filter((p) => p.live || p.film), rest = past.filter((p) => !p.live && !p.film);
+    const lives = past.filter((p) => p.live || p.film || p.app), rest = past.filter((p) => !p.live && !p.film && !p.app);
+    const apps = past.filter((p) => p.app).length;
     const sites = past.filter((p) => p.live).length, films = past.filter((p) => p.film).length;
     const rated = past.filter((p) => p.r);
     const avg = rated.length ? (rated.reduce((s, p) => s + p.r, 0) / rated.length).toFixed(1) : "";
     const contact = `/contact/?stack=${encodeURIComponent(stack.title)}`;
-    const badge = (p) => p.kind === "client" ? `<span class="pw-badge pw-badge--client">${p.r ? `★ ${p.r.toFixed(1)} · Freelancer client` : "Client project"}</span>`
+    const badge = (p) => p.kind === "client" ? `<span class="pw-badge pw-badge--client">${p.r ? `★ ${p.r.toFixed(1)} · Freelancer client` : p.app ? `Client app · ${p.app.by}` : "Client project"}</span>`
       : p.kind === "portfolio" ? `<span class="pw-badge">Portfolio piece</span>` : `<span class="pw-badge pw-badge--concept">Studio concept</span>`;
     const tags = (p) => `<ul class="pw-tags">${p.tags.map((t) => `<li>${t}</li>`).join("")}</ul>`;
     const lock = `<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M2 6h8v7H2z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
-    const head = [sites && `${sites} live site${sites > 1 ? "s" : ""}`, films && `${films} film${films > 1 ? "s" : ""}`, rated.length && `${rated.length} client review${rated.length > 1 ? "s" : ""} · ★ ${avg}`].filter(Boolean).join(" · ") || `${past.length} projects`;
+    const head = [sites && `${sites} live site${sites > 1 ? "s" : ""}`, films && `${films} film${films > 1 ? "s" : ""}`, apps && `${apps} app${apps > 1 ? "s" : ""} on the App Store`, rated.length && `${rated.length} client review${rated.length > 1 ? "s" : ""} · ★ ${avg}`].filter(Boolean).join(" · ") || `${past.length} projects`;
     const liveCase = (p, i) => `
             <article class="lv${i % 2 ? " lv--r" : ""}" data-lv>
               <div class="lv-stage">
                 <b class="lv-num" aria-hidden="true">${pad(i + 1)}</b>
-                ${p.film ? `<div class="lv-device lv-device--film"><div class="lv-win lv-player" data-film>
+                ${p.app ? `<div class="lv-device lv-device--app">
+                  <a class="lv-store" href="${p.app.url}" target="_blank" rel="noopener" aria-label="${p.t.split(" — ")[0]} on the App Store (new tab)">
+                    <img class="lv-icon" src="${p.app.icon}" alt="" loading="lazy" />
+                    <span class="lv-store-t"><b>${p.t.split(" — ")[0]}</b><small>${p.app.by} · iPhone</small></span>
+                    <span class="lv-store-r"><b>★ ${p.app.rating.toFixed(1)}</b><small>${p.app.count} ratings</small></span>
+                    <span class="lv-get">View</span>
+                  </a>
+                  <div class="lv-fan">${p.app.shots.map((src, k) => `<img class="lv-card lv-card--${k}" src="${src}" alt="${k ? "" : `App Store screenshots of ${p.t.split(" — ")[0]}`}" loading="lazy" />`).join("")}</div>
+                </div>` : p.film ? `<div class="lv-device lv-device--film"><div class="lv-win lv-player" data-film>
                   <span class="lv-bar"><span class="lv-dots"><i></i><i></i><i></i></span><span class="lv-url">▶ ${p.t.split(" — ")[0]} · ${p.film.fmt}</span><span class="lv-on lv-rec"><i></i>Rec</span></span>
                   <span class="lv-screen lv-screen--film"><video src="${p.film.src}" poster="${p.film.poster}" preload="none" muted loop playsinline aria-label="${p.t}"></video><span class="lv-tc">00:00:00</span><span class="lv-play" aria-hidden="true">▶</span></span>
                   <span class="lv-tl" aria-hidden="true"><i class="lv-tl-fill"></i></span>
@@ -288,7 +306,7 @@
                 <h3>${p.t}</h3>
                 <p>${p.d}</p>
                 ${tags(p)}
-                <div class="lv-acts">${p.film ? `<button class="btn" type="button" data-film-sound><span>Play with sound <span class="ico">♪</span></span></button>` : `<a class="btn" data-magnetic href="${p.live.url}" target="_blank" rel="noopener"><span>Visit ${p.live.host} <span class="ico">↗</span></span></a>`}<a class="pw-link" href="${contact}">Want one like it? <span>→</span></a></div>
+                <div class="lv-acts">${p.app ? `<a class="btn" data-magnetic href="${p.app.url}" target="_blank" rel="noopener"><span>View on the App Store <span class="ico">↗</span></span></a>` : p.film ? `<button class="btn" type="button" data-film-sound><span>Play with sound <span class="ico">♪</span></span></button>` : `<a class="btn" data-magnetic href="${p.live.url}" target="_blank" rel="noopener"><span>Visit ${p.live.host} <span class="ico">↗</span></span></a>`}<a class="pw-link" href="${contact}">Want one like it? <span>→</span></a></div>
               </div>
             </article>`;
     const card = (p, i) => `
@@ -309,7 +327,7 @@
             <div class="ar-grid">${rest.map(card).join("")}
             </div>
           </div>` : ""}
-          <p class="pw-note">Reviews are quoted from verified Freelancer.com clients. Live sites open in a new tab; screenshots taken from the live sites; films are the delivered cut. Studio concepts are self-initiated ideas.</p>
+          <p class="pw-note">Reviews are quoted from verified Freelancer.com clients. Live sites open in a new tab; screenshots taken from the live sites; films are the delivered cut; app screenshots and ratings are from the App Store. Studio concepts are self-initiated ideas.</p>
         </div>
       </section>`;
   }

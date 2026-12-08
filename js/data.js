@@ -288,7 +288,8 @@ window.SITE.freelancer = {
   const C = (r, t, d, tags, q) => ({ kind: "client", r, t, d, tags, q });
   const F = (t, d, tags) => ({ kind: "portfolio", t, d, tags });
   const S = (t, d, tags) => ({ kind: "concept", t, d, tags });
-  const live = (o, url, k) => Object.assign(o, { live: { url, host: new URL(url).hostname.replace(/^www\./, ""), d: `/images/work/live-${k}-d.jpg`, m: `/images/work/live-${k}-m.jpg` } });
+  const app = (o, url, k, by, rating, count) => Object.assign(o, { app: { url, by, rating, count, icon: `/images/work/app-${k}-icon.jpg`, shots: [1, 2, 3].map((n) => `/images/work/app-${k}-${n}.jpg`) } });
+  const live = (o, url, k) => Object.assign(o, { live: { url, host: new URL(url).hostname.replace(/^www\./, ""), d: `/images/work/live-${k}-d.jpg?v=2`, m: `/images/work/live-${k}-m.jpg?v=2` } });
   const PAST = {
     product: [
       live(C(5, "No Limits — a gang-sheet builder anyone can use",
@@ -298,6 +299,9 @@ window.SITE.freelancer = {
       live(C(5, "Surcam — a dental catalogue that feels clinical",
         "Implant systems organised by clinical indication, SKU search and paste-a-list ordering — calm colour, clear product photography and nothing a clinician has to hunt for.",
         ["UX", "Information architecture", "E-commerce", "B2B"]), "https://surcamdental.shop/", "surcamdental"),
+      app(C(0, "CocoonWeaver — voice notes, privately",
+        "A calm, private voice-notes app for iPhone: speak a thought and it's transcribed on the device and sorted into colour-coded “cocoons” — no account, nothing leaves the phone. Featured by Apple as App of the Day and an Editors' Choice.",
+        ["iOS", "Voice capture", "On-device transcription", "Privacy"]), "https://apps.apple.com/us/app/cocoonweaver-audio-notes/id1464144628", "cocoonweaver", "The Origin AG", 4.6, "321"),
       C(5, "Blackout Ridge — emergency escape game",
         "Players are the night crew of a remote emergency relay station. We set the visual tone from the first image, then designed the game's architecture, levels and look.",
         ["Game design", "Level design", "Game art", "Character design"],
