@@ -74,7 +74,7 @@ em { font-style: italic; }
   color: var(--muted); font-variant-numeric: tabular-nums;
 }
 .label b { color: var(--fg); font-weight: 500; }
-.label i, .dot { font-style: normal; color: var(--red); }
+.label i { font-style: normal; color: var(--red); }
 .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--red); display: inline-block; animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 0%, to { opacity: 1; } 50% { opacity: .3; } }
 
@@ -94,7 +94,6 @@ html[data-theme="light"] .h2 em, html[data-theme="light"] .row-title em { color:
 
 /* split text */
 .ch, .wd { display: inline-block; will-change: transform; }
-.line-mask { display: block; overflow: hidden; padding: 0 .06em .1em; margin: 0 -.06em -.1em; }
 .wd-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
 
 /* ---------- buttons (magnetic) ---------- */
@@ -218,5 +217,3 @@ html.menu-open .menu-main li:nth-child(4) a { transition-delay: .46s; }
 .menu-side li a span { color: var(--muted); font-size: 12px; padding-top: 6px; }
 .menu-side li a:hover { color: var(--red); }
 .menu-mail { font-size: clamp(22px, 2.2vw, 34px); letter-spacing: -.03em; }
-.menu-video { position: absolute; right: var(--pad); bottom: var(--pad); width: min(26vw, 360px); aspect-ratio: 16/10; overflow: hidden; opacity: .5; }
-.menu-video video { width: 100%; height: 100%; object-fit: cover; }

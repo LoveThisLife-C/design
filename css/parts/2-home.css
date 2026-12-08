@@ -93,31 +93,6 @@ html.is-loading .eng-layer { translate: 0 0 calc(220px + var(--i) * 90px); opaci
 @keyframes eng-sheen { from { background-position: 130% 0; } to { background-position: -130% 0; } }
 .eng-tag { position: absolute; left: 7%; bottom: 6%; font-size: clamp(8px, .7vw, 11px); letter-spacing: .14em; text-transform: uppercase; color: rgba(245,245,243,.7); }
 .eng-tag b { color: var(--red); font-weight: 600; }
-/* layer contents */
-.l-ui { display: grid; gap: 7%; height: 82%; font-size: clamp(6px, .55vw, 9px); color: #fff; }
-.l-ui-nav { display: flex; align-items: center; gap: 6%; }
-.l-ui-nav b { font-size: 1.5em; letter-spacing: -.04em; margin-right: auto; }
-.l-ui-nav span { width: 12%; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); }
-.l-ui-hero { position: relative; border-radius: 10px; overflow: hidden; min-height: 0; }
-.l-ui-hero img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.8); }
-.l-ui-hero em { position: absolute; left: 7%; bottom: 10%; font-size: 1.6em; font-weight: 700; letter-spacing: -.04em; }
-.l-ui-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; height: 2.4em; }
-.l-ui-cards i { border-radius: 6px; background: rgba(255,255,255,.14); }
-.l-ui-cards i:first-child { background: var(--red); }
-.l-api { display: grid; gap: 6%; font: 500 clamp(6px, .6vw, 10px)/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: rgba(255,255,255,.75); }
-.l-api p { display: grid; grid-template-columns: 3.4em 1fr auto auto; gap: .8em; padding: .7em .8em; border-radius: 6px; background: rgba(255,255,255,.04); animation: api-hit 3s var(--d) infinite; }
-.l-api b { color: var(--red); } .l-api em { font-style: normal; color: #7fe0a6; } .l-api small { opacity: .5; }
-@keyframes api-hit { 0%, 70%, 100% { background: rgba(255,255,255,.04); } 78% { background: rgba(208,17,43,.35); } }
-.l-graph { width: 86%; height: 86%; margin: 0 auto; display: block; }
-.l-graph .edges path { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.2; stroke-dasharray: 4 5; animation: dash 6s linear infinite; }
-.l-graph .nodes circle { fill: #141416; stroke: rgba(255,255,255,.7); stroke-width: 1.4; }
-.l-graph .nodes circle:nth-child(2) { stroke: var(--red); fill: rgba(208,17,43,.25); }
-.l-graph .spark { fill: var(--red); filter: drop-shadow(0 0 4px var(--red)); }
-@keyframes dash { to { stroke-dashoffset: -90; } }
-.l-infra { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9%; padding: 4% 2%; height: 80%; }
-.l-infra i { border-radius: 5px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); position: relative; }
-.l-infra i::after { content: ""; position: absolute; right: 18%; top: 18%; width: 4px; height: 4px; border-radius: 50%; background: #7fe0a6; animation: led 2.4s var(--d) infinite steps(1); }
-.l-infra i:nth-child(7n)::after { background: var(--red); }
 @keyframes led { 50% { opacity: .15; } }
 /* light pillars + travelling packets */
 .eng-pillar { position: absolute; width: 2px; height: calc(var(--step) * 3); transform-origin: 50% 0; transform: translateZ(calc(var(--step) * -1.5)) rotateX(90deg); background: linear-gradient(rgba(208,17,43,0), rgba(208,17,43,.45), rgba(255,255,255,.0)); pointer-events: none; }

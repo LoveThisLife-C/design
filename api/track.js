@@ -69,7 +69,8 @@ async function update(b, h, ua) {
     const [hit] = await L.redis(["GET", `ip:${ip}`]);
     const n = hit ? JSON.parse(hit) : await L.ipInfo(ip);
     if (!hit && Object.keys(n).length) await L.redis(["SET", `ip:${ip}`, JSON.stringify(n), "EX", 7 * 86400]);
-    if (n.region && /^[A-Z0-9]{1,3}$/.test(v.region) && (!n.cc || n.cc === v.cc)) v.region = clip(n.region, 80); // "CA" → "California"
+    // "CA" → "California", only when the lookup agrees on the state (the two geo databases can differ)
+    if (n.region && n.rc && n.rc === v.region && (!n.cc || n.cc === v.cc)) v.region = clip(n.region, 80);
     if (!v.city) { v.city = clip(n.city, 80); v.region = v.region || clip(n.region, 80); v.cc = v.cc || clip(n.cc, 2).toUpperCase(); }
     v.net = { isp: clip(n.isp, 80), org: clip(n.org, 80), asn: clip(n.asn, 60), mobile: !!n.mobile, proxy: !!n.proxy, hosting: !!n.hosting };
     v.zip = v.zip || clip(n.zip, 12); v.district = clip(n.district, 60);

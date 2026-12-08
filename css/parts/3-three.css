@@ -47,27 +47,6 @@
 .lb-photo-cap b { font-size: calc(var(--W) * .042); font-weight: 700; letter-spacing: -.045em; line-height: .95; }
 .lb-photo-cap small { font-size: calc(var(--W) * .013); opacity: .85; }
 .lb-folio { position: absolute; top: 6%; left: 8%; font-size: calc(var(--W) * .011); letter-spacing: .2em; color: #fff; }
-/* live UI pages */
-.lb-ui { position: absolute; inset: 0; padding: 8% 7%; background: #f3f2ee; display: grid; }
-.lb-ui--web { grid-template-rows: auto 1fr; }
-.lb-ui-chrome { display: flex; align-items: center; gap: 5px; padding: 2.4% 3%; background: #fff; border-radius: 8px 8px 0 0; border-bottom: 1px solid #eee; font-size: calc(var(--W) * .009); color: #999; }
-.lb-ui-chrome i { width: 6px; height: 6px; border-radius: 50%; background: #ddd; }
-.lb-ui-chrome i:first-child { background: var(--red); }
-.lb-ui-chrome span { margin-left: 8px; padding: 2px 10px; background: #f3f2ee; border-radius: 99px; }
-.lb-scroll { position: relative; overflow: hidden; background: #fff; border-radius: 0 0 8px 8px; box-shadow: 0 30px 50px -30px rgba(0,0,0,.35); }
-.lb-scroll > * { animation: lb-autoscroll 16s var(--ease-io) infinite alternate; }
-@keyframes lb-autoscroll { 0%, 12% { transform: translateY(0); } 88%, 100% { transform: translateY(-38%); } }
-.lb-ui .shop { font-size: calc(var(--W) * .0078); }
-.lb-ui--app { grid-template-columns: 1fr 1fr; gap: 7%; align-items: center; }
-.lb-phone { aspect-ratio: 9 / 19; border-radius: 13% / 6.2%; background: #0d0d0d; padding: 5%; box-shadow: 0 40px 60px -30px rgba(0,0,0,.5); }
-.lb-phone .lb-scroll { height: 100%; border-radius: 10% / 4.8%; }
-.lb-ui .app { font-size: calc(var(--W) * .0068); }
-.lb-notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; font-size: calc(var(--W) * .012); color: #555; }
-.lb-notes li { padding-top: 10px; border-top: 1px solid rgba(0,0,0,.12); }
-.lb-notes b { display: block; color: #0b0b0b; font-size: 1.4em; letter-spacing: -.03em; }
-.lb-ui--ops { background: #0f0f10; padding: 6%; }
-.lb-ui .dash { width: 100%; font-size: calc(var(--W) * .0074); grid-template-rows: auto auto 1fr auto; padding: 0; }
-.lb-ui .dash-kpis { grid-template-columns: repeat(2, 1fr); }
 /* closing page */
 .lb-end { position: absolute; inset: 0; padding: 10% 9%; display: grid; align-content: center; gap: 18px; background: #fbfaf7; }
 .lb-end b { font-size: calc(var(--W) * .052); font-weight: 700; letter-spacing: -.05em; line-height: .95; }
@@ -84,53 +63,6 @@
 .lb-scrap--1 { right: 5vw; top: 46vh; transform: translateY(calc(var(--p, 0) * -20vh)); }
 .lb-scrap--2 { right: 12vw; top: 74vh; transform: translateY(calc(var(--p, 0) * -28vh)); }
 .lb-scrap--3 { display: none; }
-
-/* mock UIs shared with the lookbook */
-.shop { color: #111; font-family: var(--sans); font-size: clamp(7px, .82vw, 13px); }
-.shop-nav { display: flex; justify-content: space-between; align-items: center; padding: 1.4em 2.2em; border-bottom: 1px solid #eee; font-size: .9em; }
-.shop-nav b { font-size: 1.4em; letter-spacing: -.04em; }
-.shop-nav span { display: flex; gap: 1.8em; color: #666; }
-.shop-hero { position: relative; height: 26em; overflow: hidden; }
-.shop-hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.shop-hero div { position: absolute; left: 2.2em; bottom: 2em; color: #fff; }
-.shop-hero h4 { font-size: 3.6em; font-weight: 700; letter-spacing: -.05em; line-height: .95; }
-.shop-hero h4 em { font-style: italic; }
-.shop-hero small { display: inline-block; margin-top: 1em; background: #fff; color: #111; padding: .6em 1.2em; border-radius: 99px; font-weight: 600; }
-.shop-row { display: flex; justify-content: space-between; padding: 2.2em 2.2em 1em; font-weight: 700; letter-spacing: -.03em; font-size: 1.3em; }
-.shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; padding: 0 2.2em 2.2em; }
-.shop-card .im { aspect-ratio: 4/5; overflow: hidden; background: #f2f2f0; }
-.shop-card img { width: 100%; height: 100%; object-fit: cover; }
-.shop-card p { display: flex; justify-content: space-between; padding-top: .6em; font-weight: 600; }
-.shop-card p span { color: #888; font-weight: 400; }
-.shop-foot { background: #111; color: #fff; padding: 3em 2.2em; font-size: 1.6em; font-weight: 700; letter-spacing: -.04em; }
-.shop-foot em { color: var(--red); }
-.app { font-size: clamp(6px, .62vw, 11px); color: #111; }
-.app-top { display: flex; justify-content: space-between; padding: 4.6em 1.4em 1em; font-weight: 600; }
-.app-top b { font-size: 1.6em; letter-spacing: -.04em; }
-.app-chips { display: flex; gap: .6em; padding: 0 1.4em 1em; overflow: hidden; }
-.app-chips span { padding: .5em 1em; border-radius: 99px; border: 1px solid #ddd; white-space: nowrap; }
-.app-chips span:first-child { background: #111; color: #fff; border-color: #111; }
-.app-card { margin: 0 1.4em 1.2em; }
-.app-card .im { aspect-ratio: 4/5; border-radius: 1.2em; overflow: hidden; }
-.app-card img { width: 100%; height: 100%; object-fit: cover; }
-.app-card b { display: block; margin-top: .7em; font-size: 1.3em; letter-spacing: -.03em; }
-.app-card span { color: #888; }
-.dash { width: 50%; height: 100%; padding: 2.4%; color: #eee; font-size: clamp(6px, .7vw, 12px); display: grid; grid-template-rows: auto auto 1fr; gap: 1.4em; }
-.dash-top { display: flex; justify-content: space-between; align-items: center; }
-.dash-top b { font-size: 1.6em; letter-spacing: -.03em; }
-.dash-top span { color: #888; }
-.dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1em; }
-.dash-kpis div { background: #19191b; border-radius: 1em; padding: 1.2em; display: grid; gap: .3em; }
-.dash-kpis small { color: #888; }
-.dash-kpis strong { font-size: 2.2em; letter-spacing: -.04em; }
-.dash-kpis em { color: #3ddc84; font-style: normal; font-size: .9em; }
-.dash-chart { background: #19191b; border-radius: 1em; padding: 1.4em; display: flex; align-items: flex-end; gap: 1.2%; }
-.dash-chart i { flex: 1; background: linear-gradient(180deg, var(--red), #6b0a17); border-radius: .3em .3em 0 0; }
-.dash-chart i:nth-child(3n) { background: linear-gradient(180deg, #f5f5f3, #555); }
-.dash-table { background: #19191b; border-radius: 1em; padding: 1em 1.4em; display: grid; align-content: start; }
-.dash-table p { display: grid; grid-template-columns: 1.4fr 1fr 1fr .8fr; padding: .9em 0; border-bottom: 1px solid #262628; }
-.dash-table p span:last-child { color: #3ddc84; }
-.dash-table p:first-child { color: #888; }
 
 /* ============================================================
    THE ROTUNDA — an arched gallery that turns with scroll (pinned)

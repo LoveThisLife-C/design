@@ -14,9 +14,6 @@
   const motion = !!(G && ST) && !reduced;
   if (G && ST) G.registerPlugin(ST);
 
-  const path = window.location.pathname.replace(/\/$/, "") || "/";
-  const current = path === "/" || path.endsWith("/index.html") ? "/" : "/" + path.split("/").filter(Boolean)[0];
-
   const NAV = [
     ["Disciplines", "/#stacks"],
     ["Work", "/#work"],
@@ -654,7 +651,7 @@
     let i = 0;
     const o = { p: 0 };
     const run = () => {
-      const s = scenes[i], tl = G.timeline({ onComplete: () => { i = (i + 1) % scenes.length; run(); } });
+      const tl = G.timeline({ onComplete: () => { i = (i + 1) % scenes.length; run(); } });
       show(i, 0);
       const bw = board.offsetWidth, bh = board.offsetHeight, bx = board.offsetLeft, by = board.offsetTop;
       const lis = $$("li", list);

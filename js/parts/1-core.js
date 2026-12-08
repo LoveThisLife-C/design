@@ -14,9 +14,6 @@
   const motion = !!(G && ST) && !reduced;
   if (G && ST) G.registerPlugin(ST);
 
-  const path = window.location.pathname.replace(/\/$/, "") || "/";
-  const current = path === "/" || path.endsWith("/index.html") ? "/" : "/" + path.split("/").filter(Boolean)[0];
-
   const NAV = [
     ["Disciplines", "/#stacks"],
     ["Work", "/#work"],

@@ -55,12 +55,12 @@ function summary(V, now) {
     `🔗 <b>Where they came from</b>: ${list(top(V.map(L.source), 8))}`,
     `🤖 From AI assistants (ChatGPT, Claude, Perplexity…): <b>${V.filter((v) => AI.has(L.source(v))).length}</b>`,
     `📄 <b>Top pages</b>: ${list(top(V.flatMap((v) => v.pages.map((p) => `${v.site === "design" ? "design" : ""}${p.p}`)), 6))}`,
-    `🚪 <b>Exits</b>: ${list(top(V.map((v) => L.exitOf(v) || `last on ${v.pages[v.pages.length - 1]?.p}`), 6))}`,
+    `🚪 <b>Exits</b>: ${list(top(V.map((v) => L.exitOf(v) || `last on ${L.lastPage(v)}`), 6))}`,
     `💻 ${list(top(V.map((v) => L.device(v.ua).split(" · ")[0]), 3))}`,
     "",
     "<b>Visits</b>",
   ];
-  const rows = V.map((v) => `${L.esc(L.when(v.ts, { hour: "numeric", minute: "2-digit" }).replace(" PT", ""))} ${L.flag(v.cc)} ${L.esc(L.short(v))} · ${v.site === "design" ? "design · " : ""}${v.pages.length}p ${L.dur(L.spent(v))} · ${L.esc(L.source(v))} → ${L.esc(L.exitOf(v) || v.pages[v.pages.length - 1]?.p)}`);
+  const rows = V.map((v) => `${L.esc(L.when(v.ts, { hour: "numeric", minute: "2-digit" }).replace(" PT", ""))} ${L.flag(v.cc)} ${L.esc(L.short(v))} · ${v.site === "design" ? "design · " : ""}${v.pages.length}p ${L.dur(L.spent(v))} · ${L.esc(L.source(v))} → ${L.esc(L.exitOf(v) || L.lastPage(v))}`);
   let text = out.filter((x, i) => x !== "" || out[i - 1] !== "").join("\n");
   for (const r of rows) {
     if (text.length + r.length > 3900) { text += `\n… +${rows.length - rows.indexOf(r)} more`; break; }
