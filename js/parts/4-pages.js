@@ -210,12 +210,42 @@
       </section>`;
     lazyVideo($("#sp-video"), stack.video);
     lazyVideo($("#next-video"), next.video);
-    $$("[data-pw]").forEach((it) => {
+    $$("[data-lv]").forEach((it) => {
+      const screen = $(".lv-screen", it), shot = $(".lv-shot", it), pscr = $(".lv-pscreen", it), pshot = $(".lv-pscreen img", it);
+      [shot, pshot].forEach((im) => im && !im.complete && im.addEventListener("load", () => ST && ST.refresh(), { once: true }));
       if (!motion) return;
-      const box = $(".pw-img", it), img = $("img", box);
-      G.fromTo(box, { clipPath: "inset(14% 10% 14% 10%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: it, start: "top 92%", end: "top 35%", scrub: true } });
-      G.fromTo(img, { yPercent: -7, scale: 1.18 }, { yPercent: 7, scale: 1.04, ease: "none", scrollTrigger: { trigger: it, start: "top bottom", end: "bottom top", scrub: true } });
-      G.from($$(".pw-body > *", it), { y: 34, opacity: 0, duration: 1, stagger: 0.07, ease: "power3.out", scrollTrigger: { trigger: it, start: "top 75%", once: true } });
+      const tl = G.timeline({ scrollTrigger: { trigger: it, start: "top 75%", end: "bottom 25%", scrub: 1, invalidateOnRefresh: true } });
+      if (shot) tl.to(shot, { y: () => -Math.max(0, shot.offsetHeight - screen.clientHeight), ease: "none" }, 0);
+      if (pshot) tl.to(pshot, { y: () => -Math.max(0, pshot.offsetHeight - pscr.clientHeight), ease: "none" }, 0);
+      G.fromTo($(".lv-win", it), { rotationX: 14, y: 60, transformPerspective: 1600 }, { rotationX: 0, y: 0, ease: "none", scrollTrigger: { trigger: it, start: "top bottom", end: "top 35%", scrub: true } });
+      const ph = $(".lv-phone", it), note = $(".lv-note", it);
+      if (ph) G.fromTo(ph, { y: isMobile() ? 30 : 140, rotation: 6 }, { y: isMobile() ? 0 : -30, rotation: -2, ease: "none", scrollTrigger: { trigger: it, start: "top bottom", end: "bottom top", scrub: true } });
+      if (note && !isMobile()) G.fromTo(note, { y: 80, rotation: -7 }, { y: -60, rotation: -2, ease: "none", scrollTrigger: { trigger: it, start: "top bottom", end: "bottom top", scrub: true } });
+      G.from($$(".lv-info > *", it), { y: 30, opacity: 0, duration: 1, stagger: 0.07, ease: "power3.out", scrollTrigger: { trigger: it, start: "top 70%", once: true } });
+    });
+    $$("[data-film]").forEach((pl) => {
+      const v = $("video", pl), fill = $(".lv-tl-fill", pl), tc = $(".lv-tc", pl), btn = $("[data-film-sound]", pl.closest(".lv"));
+      const t2 = (n) => String(Math.floor(n)).padStart(2, "0");
+      const label = (on) => { if (btn) $("span", btn).firstChild.textContent = on ? "Mute " : "Play with sound "; };
+      v.addEventListener("timeupdate", () => {
+        fill.style.transform = `scaleX(${v.duration ? v.currentTime / v.duration : 0})`;
+        tc.textContent = `00:${t2(v.currentTime / 60)}:${t2(v.currentTime % 60)}`;
+      });
+      v.addEventListener("play", () => pl.classList.add("is-playing"));
+      v.addEventListener("pause", () => pl.classList.remove("is-playing"));
+      if (motion && "IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.35 }).observe(pl);
+      }
+      $(".lv-screen", pl).addEventListener("click", () => (v.paused ? v.play().catch(() => {}) : v.pause()));
+      if (btn) btn.addEventListener("click", () => {
+        v.muted = !v.muted;
+        if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
+        label(!v.muted);
+      });
+    });
+    $$("[data-ar]").forEach((c, i) => {
+      if (!motion) return;
+      G.from(c, { y: 50, opacity: 0, duration: 1.1, delay: (i % 2) * 0.08, ease: "power3.out", scrollTrigger: { trigger: c, start: "top 88%", once: true } });
     });
     $$(".pf-tag").forEach((t) => t.addEventListener("click", () => t.classList.toggle("is-flip")));
     const inner = $(".sp-media-inner");
@@ -223,31 +253,63 @@
     else inner.style.clipPath = "none";
   }
 
-  /* Past work: real client projects (review quoted), portfolio pieces and labelled studio concepts. */
+  /* Past work: live client sites (real screenshots that scroll as you do), then the rest of the record —
+     client projects with their review, portfolio pieces and labelled studio concepts. */
   function pastMarkup(stack) {
     const past = stack.past || [];
     if (!past.length) return "";
-    const clients = past.filter((p) => p.kind === "client");
-    const avg = clients.length ? (clients.reduce((s, p) => s + p.r, 0) / clients.length).toFixed(1) : "";
-    const badge = (p) => p.kind === "client" ? `<span class="pw-badge pw-badge--client">★ ${p.r.toFixed(1)} · Freelancer client</span>`
+    const lives = past.filter((p) => p.live || p.film), rest = past.filter((p) => !p.live && !p.film);
+    const sites = past.filter((p) => p.live).length, films = past.filter((p) => p.film).length;
+    const rated = past.filter((p) => p.r);
+    const avg = rated.length ? (rated.reduce((s, p) => s + p.r, 0) / rated.length).toFixed(1) : "";
+    const contact = `/contact/?stack=${encodeURIComponent(stack.title)}`;
+    const badge = (p) => p.kind === "client" ? `<span class="pw-badge pw-badge--client">${p.r ? `★ ${p.r.toFixed(1)} · Freelancer client` : "Client project"}</span>`
       : p.kind === "portfolio" ? `<span class="pw-badge">Portfolio piece</span>` : `<span class="pw-badge pw-badge--concept">Studio concept</span>`;
-    return `<section class="sec pw" data-tone="light" style="padding-top:0">
-        <div class="wrap">
-          <div class="sec-head"><span class="label">(v) — Past work</span><h2 class="h2" data-words>Real projects, <em>real reviews.</em></h2><span class="label sec-aside">${clients.length ? `${clients.length} client project${clients.length > 1 ? "s" : ""} · ★ ${avg}` : `${past.length} projects`}</span></div>
-          <div class="pw-list">${past.map((p, i) => `
-            <article class="pw-item${i % 2 ? " pw-item--r" : ""}" data-pw>
-              <div class="pw-img"><img src="${p.img}" alt="" loading="lazy" /></div>
-              <div class="pw-body">
-                <div class="pw-meta"><span class="label">${pad(i + 1)} / ${pad(past.length)}</span>${badge(p)}</div>
+    const tags = (p) => `<ul class="pw-tags">${p.tags.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+    const lock = `<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2M2 6h8v7H2z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
+    const head = [sites && `${sites} live site${sites > 1 ? "s" : ""}`, films && `${films} film${films > 1 ? "s" : ""}`, rated.length && `${rated.length} client review${rated.length > 1 ? "s" : ""} · ★ ${avg}`].filter(Boolean).join(" · ") || `${past.length} projects`;
+    const liveCase = (p, i) => `
+            <article class="lv${i % 2 ? " lv--r" : ""}" data-lv>
+              <div class="lv-stage">
+                <b class="lv-num" aria-hidden="true">${pad(i + 1)}</b>
+                ${p.film ? `<div class="lv-device lv-device--film"><div class="lv-win lv-player" data-film>
+                  <span class="lv-bar"><span class="lv-dots"><i></i><i></i><i></i></span><span class="lv-url">▶ ${p.t.split(" — ")[0]} · ${p.film.fmt}</span><span class="lv-on lv-rec"><i></i>Rec</span></span>
+                  <span class="lv-screen lv-screen--film"><video src="${p.film.src}" poster="${p.film.poster}" preload="none" muted loop playsinline aria-label="${p.t}"></video><span class="lv-tc">00:00:00</span><span class="lv-play" aria-hidden="true">▶</span></span>
+                  <span class="lv-tl" aria-hidden="true"><i class="lv-tl-fill"></i></span>
+                </div></div>` : `<div class="lv-device"><a class="lv-win" href="${p.live.url}" target="_blank" rel="noopener" aria-label="Open ${p.live.host} (live site, new tab)">
+                  <span class="lv-bar"><span class="lv-dots"><i></i><i></i><i></i></span><span class="lv-url">${lock}${p.live.host}</span><span class="lv-on"><i></i>Live</span></span>
+                  <span class="lv-screen"><img class="lv-shot" src="${p.live.d}" alt="The live homepage of ${p.live.host}" loading="lazy" /></span>
+                </a>
+                <div class="lv-phone" aria-hidden="true"><span class="lv-pscreen"><img src="${p.live.m}" alt="" loading="lazy" /></span></div></div>`}
+                ${p.q ? `<figure class="lv-note"><span class="lv-stars" aria-label="${p.r.toFixed(1)} out of 5">★★★★★</span><blockquote>“${p.q}”</blockquote><figcaption>Verified client · Freelancer.com</figcaption></figure>` : ""}
+              </div>
+              <div class="lv-info">
+                <div class="pw-meta"><span class="label">Case ${pad(i + 1)} / ${pad(lives.length)}</span>${badge(p)}</div>
                 <h3>${p.t}</h3>
                 <p>${p.d}</p>
-                <ul class="pw-tags">${p.tags.map((t) => `<li>${t}</li>`).join("")}</ul>
-                ${p.q ? `<blockquote class="pw-q"><p>“${p.q}”</p><cite>Verified client review · Freelancer.com</cite></blockquote>` : ""}
-                <a class="pw-link" href="/contact/?stack=${encodeURIComponent(stack.title)}">Have something similar in mind? <span>→</span></a>
+                ${tags(p)}
+                <div class="lv-acts">${p.film ? `<button class="btn" type="button" data-film-sound><span>Play with sound <span class="ico">♪</span></span></button>` : `<a class="btn" data-magnetic href="${p.live.url}" target="_blank" rel="noopener"><span>Visit ${p.live.host} <span class="ico">↗</span></span></a>`}<a class="pw-link" href="${contact}">Want one like it? <span>→</span></a></div>
               </div>
-            </article>`).join("")}
-          </div>
-          <p class="pw-note">Reviews are quoted from verified Freelancer.com clients, names withheld. Studio concepts are self-initiated ideas. Photography is illustrative (Unsplash).</p>
+            </article>`;
+    const card = (p, i) => `
+            <article class="ar-card ar-card--${p.kind}" data-ar>
+              <div class="pw-meta"><span class="label">${pad(i + 1)}</span>${badge(p)}</div>
+              <h3>${p.t}</h3>
+              <p>${p.d}</p>
+              ${tags(p)}
+              ${p.q ? `<blockquote class="ar-q"><p>${p.q}</p><cite>${p.r ? `${"★".repeat(Math.round(p.r))} · ` : ""}Verified client · Freelancer.com</cite></blockquote>` : ""}
+            </article>`;
+    return `<section class="sec pw" data-tone="light" style="padding-top:0">
+        <div class="wrap">
+          <div class="sec-head"><span class="label">(v) — Past work</span><h2 class="h2" data-words>${lives.length ? "Live, launched," : "Delivered and"} <em>reviewed.</em></h2><span class="label sec-aside">${head}</span></div>
+          ${lives.length ? `<div class="lv-list">${lives.map(liveCase).join("")}
+          </div>` : ""}
+          ${rest.length ? `<div class="ar">
+            <div class="ar-head"><span class="label">${lives.length ? "More from the record" : "From the record"}</span><a class="pw-link" href="${contact}">Have something similar in mind? <span>→</span></a></div>
+            <div class="ar-grid">${rest.map(card).join("")}
+            </div>
+          </div>` : ""}
+          <p class="pw-note">Reviews are quoted from verified Freelancer.com clients. Live sites open in a new tab; screenshots taken from the live sites; films are the delivered cut. Studio concepts are self-initiated ideas.</p>
         </div>
       </section>`;
   }
