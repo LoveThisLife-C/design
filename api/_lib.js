@@ -32,6 +32,22 @@ async function tg(method, payload) {
   return r.json().catch(() => null);
 }
 
+/* ---------- network lookup: ISP / company / mobile / VPN-or-hosting ---------- */
+const PRIVATE = /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|f[cd])/i;
+async function ipInfo(ip) {
+  if (!ip || PRIVATE.test(ip)) return {};
+  const get = (u) => fetch(u, { signal: AbortSignal.timeout(1800) }).then((r) => r.json());
+  try {
+    const d = await get(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,city,district,zip,lat,lon,timezone,isp,org,as,mobile,proxy,hosting`);
+    if (d.status === "success") return { isp: d.isp, org: d.org, asn: d.as, mobile: d.mobile, proxy: d.proxy, hosting: d.hosting, zip: d.zip, lat: d.lat, lon: d.lon, district: d.district, iptz: d.timezone };
+  } catch {}
+  try {
+    const d = await get(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,postal,latitude,longitude,timezone,connection`);
+    if (d.success) return { isp: d.connection?.isp, org: d.connection?.org, asn: d.connection?.asn ? `AS${d.connection.asn}` : "", zip: d.postal, lat: d.latitude, lon: d.longitude, iptz: d.timezone?.id };
+  } catch {}
+  return {};
+}
+
 /* ---------- formatting ---------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const dur = (ms) => {
@@ -45,7 +61,17 @@ const when = (ts, opts = { month: "short", day: "numeric", hour: "numeric", minu
   `${new Intl.DateTimeFormat("en-US", { timeZone: TZ, ...opts }).format(ts)} PT`;
 const flag = (cc) => (/^[A-Z]{2}$/.test(cc || "") ? String.fromCodePoint(...[...cc].map((c) => 127397 + c.charCodeAt(0))) : "🌐");
 const countryName = (cc) => { try { return new Intl.DisplayNames(["en"], { type: "region" }).of(cc); } catch { return cc; } };
-const place = (v) => [v.city, v.region && v.region !== v.city ? v.region : "", v.cc ? countryName(v.cc) : ""].filter(Boolean).join(", ") || "Unknown location";
+const regionName = (v) => { if (!v.region || v.region === v.city) return ""; try { return /^[A-Z0-9]{1,3}$/.test(v.region) && v.cc ? new Intl.DisplayNames(["en"], { type: "region" }).of(`${v.cc}-${v.region}`) || v.region : v.region; } catch { return v.region; } };
+const place = (v) => [v.district && v.district !== v.city ? v.district : "", v.city, [regionName(v), v.zip].filter(Boolean).join(" "), v.cc ? countryName(v.cc) : ""].filter(Boolean).join(", ") || "Unknown location";
+// how to read the location: home/office line, mobile carrier, or VPN/data centre (location not real)
+function network(v) {
+  const n = v.net || {};
+  if (!n.isp && !n.org) return "";
+  const name = [n.org && n.org !== n.isp ? n.org : "", n.isp].filter(Boolean).join(" — ");
+  const kind = n.hosting || n.proxy ? "🛡 <b>VPN / data centre</b> — real location hidden" : n.mobile ? "📱 Mobile network" : "🏠 Home / office internet";
+  return `${kind}\n📶 ${esc(name)}${n.asn ? ` <i>(${esc(String(n.asn).split(" ")[0])})</i>` : ""}`;
+}
+const mapLink = (v) => (v.lat && v.lon ? `🗺 <a href="https://www.google.com/maps?q=${v.lat},${v.lon}">Open map</a> <i>(area, not exact address)</i>` : "");
 const short = (v) => [v.city, v.cc].filter(Boolean).join(", ") || "Unknown";
 
 function device(ua = "") {
@@ -70,9 +96,16 @@ const spent = (v) => Math.max(0, (v.last || v.ts) - v.ts);
 // The live alert message: arrival details + the journey so far.
 function render(v) {
   const head = v.n > 1 ? `🔁 <b>Returning visitor</b> (visit #${v.n})` : "🟢 <b>New visitor</b>";
+  const opt = (x) => x || null; // optional lines are dropped when empty
   const lines = [
     `${head} · ${esc(v.host || v.site)}`,
-    `📍 ${flag(v.cc)} ${esc(place(v))}`,
+    "",
+    `📍 ${flag(v.cc)} <b>${esc(place(v))}</b>`,
+    opt(mapLink(v)),
+    opt(network(v)),
+    opt(v.vtz && v.iptz && v.vtz !== v.iptz && !(v.net?.hosting || v.net?.proxy) && `⚠️ Device time zone ${esc(v.vtz)} ≠ IP location ${esc(v.iptz)} — travelling or on a VPN?`),
+    opt(v.ip && `🔢 IP <code>${esc(v.ip)}</code>`),
+    "",
     `🕒 ${esc(when(v.ts))}${v.vtz && v.vtz !== TZ ? ` · their time ${esc(new Intl.DateTimeFormat("en-US", { timeZone: v.vtz, hour: "numeric", minute: "2-digit" }).format(v.ts))}` : ""}`,
     `🔗 From: <b>${esc(source(v))}</b>${v.ref && source(v) !== "Direct" && !v.utm ? ` — ${esc(v.ref.slice(0, 120))}` : ""}`,
     `💻 ${esc([device(v.ua), v.scr, v.lang].filter(Boolean).join(" · "))}`,
@@ -84,8 +117,7 @@ function render(v) {
   const ex = exitOf(v);
   lines.push("", ex ? `🚪 Left to <b>${esc(ex)}</b>` : `🚪 Last page: <b>${esc(v.pages[v.pages.length - 1]?.p || "/")}</b>`);
   lines.push(`⏱ ${dur(spent(v))} on site · ${v.pages.length} page${v.pages.length === 1 ? "" : "s"}`);
-  if (v.ip) lines.push(`<code>${esc(v.ip)}</code>`);
-  return lines.join("\n");
+  return lines.filter((l) => l !== null).join("\n");
 }
 
-module.exports = { TZ, DAY, redis, hasRedis, tg, esc, dur, when, flag, place, short, device, source, exitOf, spent, render, env };
+module.exports = { TZ, DAY, redis, hasRedis, tg, ipInfo, network, esc, dur, when, flag, place, short, device, source, exitOf, spent, render, env };

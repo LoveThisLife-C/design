@@ -3,6 +3,12 @@
   const host = location.hostname;
   // skip local previews (localhost / raw IPs) unless ?track is added
   if (/^(localhost|0\.0\.0\.0|\d+\.\d+\.\d+\.\d+|\[.*\])$/.test(host) && !/[?&]track\b/.test(location.search)) return;
+  // owner opt-out: open any page once with ?notrack (undo with ?notrack=off)
+  const q0 = new URLSearchParams(location.search);
+  try {
+    if (q0.has("notrack")) q0.get("notrack") === "off" ? localStorage.removeItem("ltl-notrack") : localStorage.setItem("ltl-notrack", "1");
+    if (localStorage.getItem("ltl-notrack")) return;
+  } catch {}
   const site = host.startsWith("design.") || document.body?.classList.contains("is-design") ? "design" : "studio";
   const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   const store = (s, k, v) => { try { return v === undefined ? s.getItem(k) : s.setItem(k, v); } catch { return null; } };
@@ -21,8 +27,8 @@
 
   const send = (d) => {
     const body = JSON.stringify({ sid, site, ...d });
-    try { if (navigator.sendBeacon && navigator.sendBeacon("/api/track", new Blob([body], { type: "text/plain" }))) return; } catch {}
-    try { fetch("/api/track", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(() => {}); } catch {}
+    try { if (navigator.sendBeacon && navigator.sendBeacon("/api/track/", new Blob([body], { type: "text/plain" }))) return; } catch {}
+    try { fetch("/api/track/", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(() => {}); } catch {}
   };
 
   if (fresh) {

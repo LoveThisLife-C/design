@@ -61,7 +61,14 @@ async function update(b, h, ua) {
       ip, cc: clip(h["x-vercel-ip-country"], 2).toUpperCase(), region: dec(h["x-vercel-ip-country-region"]), city: dec(h["x-vercel-ip-city"]),
       ref: clip(b.ref), utm: clip(b.utm, 80), ua, scr: clip(b.scr, 20), lang: clip(b.lang, 20), vtz: clip(b.tz, 50),
       pages: [{ p: path(b.page), t: now }], out: null, mid: null,
+      // precise-as-possible location: Vercel's edge geo first, then a network lookup fills the gaps
+      zip: clip(h["x-vercel-ip-postal-code"], 12), lat: parseFloat(h["x-vercel-ip-latitude"]) || null, lon: parseFloat(h["x-vercel-ip-longitude"]) || null,
+      iptz: clip(h["x-vercel-ip-timezone"], 50), district: "", net: {},
     };
+    const n = await L.ipInfo(ip);
+    v.net = { isp: clip(n.isp, 80), org: clip(n.org, 80), asn: clip(n.asn, 60), mobile: !!n.mobile, proxy: !!n.proxy, hosting: !!n.hosting };
+    v.zip = v.zip || clip(n.zip, 12); v.district = clip(n.district, 60);
+    v.lat = v.lat || n.lat || null; v.lon = v.lon || n.lon || null; v.iptz = v.iptz || clip(n.iptz, 50);
     const msg = await L.tg("sendMessage", { text: L.render(v) });
     v.mid = msg?.result?.message_id || null;
     await L.redis(["SET", key, JSON.stringify(v), "EX", TTL], ["ZADD", "visits", now, b.sid], ["ZREMRANGEBYSCORE", "visits", 0, now - 8 * L.DAY]);
