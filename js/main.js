@@ -960,6 +960,7 @@
     if (seal) seal.innerHTML = `<svg viewBox="0 0 200 200"><defs><path id="fl-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#fl-ring">Preferred ✦ Verified ✦ Top ${FL.top}% ✦ ${FL.rating.toFixed(1)} ★ ✦ </textPath></text></svg><a class="fl-seal-core" href="${FL.url}" target="_blank" rel="noopener" aria-label="Open Freelancer profile">${BADGE_ICON.preferred}<span>${FL.rating.toFixed(1)}<i>★</i></span></a>`;
 
     reviews(FL);
+    recap(FL);
 
     const card = $("#fl-card"), wrap = $("#fl-card-wrap");
     const flip = () => card.classList.toggle("is-flipped");
@@ -1002,6 +1003,71 @@
     });
     G.fromTo($$(".fl-stars b", root$), { clipPath: "inset(0 100% 0 0)" }, { clipPath: `inset(0 ${100 - (FL.rating / 5) * 100}% 0 0)`, duration: 2, ease: "power2.out", delay: 0.9 });
     if (seal) G.to(seal, { rotation: 200, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1 } });
+  }
+
+  /* ---- Freelancer Recap: both sides of her card, fanned like a fresh pull — tilt for foil, click to swap ---- */
+  function recap(FL) {
+    const host = $("#fl-recap"), R = FL.recap;
+    if (!host || !R) return;
+    const sides = [
+      ["front", `Front of Christina's Freelancer Recap ${R.year} card: ${R.title}, ${R.wins} wins, ${R.countries} countries`],
+      ["back", `Back of the card: ${R.wins} won, ${R.countries} countries, top skill ${R.topSkill}, fastest bid ${R.fastest.toLowerCase()}, ${R.milestones} milestones paid, profile note “${R.note}”`],
+    ];
+    host.innerHTML = `
+      <div class="rc-copy">
+        <span class="label">(iii) — Freelancer Recap ${R.year}</span>
+        <h2 class="h2" data-words>Only ${R.rarity} freelancers <em>earned this card.</em></h2>
+        <p class="rc-lead">Freelancer.com's ${R.year} Recap named Christina <b>“${R.title}”</b> — the card for a year of five-star work.</p>
+        <dl class="rc-stats">${[[R.wins, "Wins"], [R.countries, "Countries"], [R.milestones, "Milestones paid"]].map(([n, l]) => `<div><dt>${l}</dt><dd data-rc-count="${n}">${motion ? 0 : n}</dd></div>`).join("")}</dl>
+        <ul class="rc-facts"><li><span>Top skill</span><b>${R.topSkill}</b></li><li><span>Fastest bid</span><b>${R.fastest}</b></li></ul>
+        <blockquote class="rc-note"><span class="label">Profile note</span><p>“${R.note}”</p></blockquote>
+        <small class="fl-asof">From Christina's Freelancer Recap ${R.year} · stats ${R.period}</small>
+      </div>
+      <div class="rc-stage" id="rc-stage" tabindex="0" role="button" aria-label="Freelancer Recap card — press to show the other side">
+        <i class="rc-glow" aria-hidden="true"></i>
+        <div class="rc-tilt">${sides.map(([k, alt]) => `<figure class="rc-card rc-card--${k}"><img src="${R[k]}" alt="${alt}" width="518" height="726" loading="lazy" /><i class="rc-holo" aria-hidden="true"></i><i class="rc-shine" aria-hidden="true"></i></figure>`).join("")}</div>
+        <span class="rc-hint">${finePointer ? "Tilt to catch the foil · click to swap sides" : "Tap to swap sides"}</span>
+      </div>`;
+    const stage = $("#rc-stage"), tilt = $(".rc-tilt", host), cards = $$(".rc-card", host);
+    let order = [0, 1], busy = false;
+    const under = () => (window.innerWidth < 900 ? "20%" : "30%");
+    const poses = () => [{ x: "0%", y: 0, rotation: -3, scale: 1, zIndex: 2 }, { x: under(), y: -16, rotation: 7, scale: 0.93, zIndex: 1 }];
+    const place = (instant) => order.forEach((c, k) => (instant || !motion ? G.set(cards[c], poses()[k]) : G.to(cards[c], { ...poses()[k], duration: 0.9, ease: "expo.out" })));
+    const swap = () => {
+      if (busy) return;
+      const top = cards[order[0]];
+      order = [order[1], order[0]];
+      if (!motion) return place(true);
+      busy = true;
+      G.timeline({ onComplete: () => (busy = false) })
+        .to(top, { x: "-58%", y: 30, rotation: -16, duration: 0.38, ease: "power2.in" })
+        .add(() => { G.set(top, { zIndex: 0 }); place(); });
+    };
+    place(true);
+    window.addEventListener("resize", () => place(true));
+    stage.addEventListener("click", swap);
+    stage.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); swap(); } });
+    // foil position (CSS vars) — follows a mouse, drifts on its own otherwise
+    const F = { x: 30, y: 25 };
+    const foil = () => { stage.style.setProperty("--px", `${F.x}%`); stage.style.setProperty("--py", `${F.y}%`); };
+    foil();
+    if (!motion) return;
+    const drift = G.timeline({ repeat: -1, yoyo: true, defaults: { duration: 3.2, ease: "sine.inOut" }, onUpdate: foil }).to(F, { x: 75, y: 70 }).to(F, { x: 40, y: 85 });
+    if (finePointer) {
+      const rx = G.quickTo(tilt, "rotationX", { duration: 0.8, ease: "power3" }), ry = G.quickTo(tilt, "rotationY", { duration: 0.8, ease: "power3" });
+      stage.addEventListener("pointermove", (e) => {
+        drift.pause();
+        const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        ry((x - 0.5) * 22); rx(-(y - 0.5) * 16);
+        F.x = x * 100; F.y = y * 100; foil();
+      });
+      stage.addEventListener("pointerleave", () => { rx(0); ry(0); drift.resume(); });
+    }
+    G.fromTo(cards, { y: 260, rotation: (i) => (i ? 24 : -18), autoAlpha: 0 }, { y: (i) => poses()[i].y, rotation: (i) => poses()[i].rotation, autoAlpha: 1, duration: 1.6, stagger: 0.14, ease: "expo.out", scrollTrigger: { trigger: stage, start: "top 85%", once: true } });
+    $$("[data-rc-count]", host).forEach((d) => {
+      const o = { v: 0 }, n = +d.dataset.rcCount;
+      G.to(o, { v: n, duration: 2, ease: "power3.out", onUpdate: () => (d.textContent = Math.round(o.v)), scrollTrigger: { trigger: d, start: "top 92%", once: true } });
+    });
   }
 
   /* ---- Client reviews: a fanned deck of editorial quote cards ---- */

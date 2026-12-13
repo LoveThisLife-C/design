@@ -259,6 +259,12 @@ window.SITE.freelancer = {
   asOf: "Dec 2026",
   rating: 5.0,
   top: 3, // Top 3% of freelancers on the platform
+  /* her Freelancer Recap 2026 card (front + back), figures exactly as printed on it */
+  recap: {
+    year: 2026, rarity: "1 in 390", title: "The Five-Star", wins: 39, countries: 5, milestones: 107,
+    topSkill: "HTML · 14 projects", fastest: "Under 1 minute after posting", note: "Spotless record. Clients notice.",
+    period: "1 Jan – 30 Nov 2026", front: "/images/fl-recap-front.jpg", back: "/images/fl-recap-back.jpg",
+  },
   /* full text of public Freelancer.com reviews on design projects */
   testimonials: [
     {"quote": "Presented a great storyboard to start. Made quick and accurate revisions. Deliverable was provided ahead of schedule and beyond expectations.", "who": "BTCBD", "where": "United States", "project": "AI Brand Promo Shorts Creation", "stack": "Video", "date": "Oct 2026"},
